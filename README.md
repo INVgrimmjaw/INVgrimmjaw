@@ -13,6 +13,7 @@
 <p>
   <a href="https://codeforces.com/profile/Theonemanarmy"><img src="https://img.shields.io/badge/Codeforces-Expert%20%C2%B7%201668-1F8ACB?style=flat-square&logo=codeforces&logoColor=white" alt="Codeforces: Expert, 1668" /></a>
   <a href="https://leetcode.com/u/valogreaterthanbgmi/"><img src="https://img.shields.io/badge/LeetCode-Top%2010.45%25-FFA116?style=flat-square&logo=leetcode&logoColor=black" alt="LeetCode: top 10.45%" /></a>
+  <a href="https://www.codechef.com/users/grimmjaw001"><img src="https://img.shields.io/badge/CodeChef-3%E2%98%85%20%C2%B7%201687-5B4638?style=flat-square&logo=codechef&logoColor=white" alt="CodeChef: 3 stars, 1687" /></a>
   <a href="https://codolio.com/profile/Grimmjaw"><img src="https://img.shields.io/badge/Codolio-Grimmjaw-6b5cff?style=flat-square" alt="Codolio" /></a>
   <a href="https://dev.to/ashwini_anand_0583de1928c"><img src="https://img.shields.io/badge/dev.to-Blog-0A0A0A?style=flat-square&logo=devdotto&logoColor=white" alt="dev.to" /></a>
   <a href="https://instagram.com/ashwinianandv"><img src="https://img.shields.io/badge/Instagram-ashwinianandv-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram" /></a>
@@ -112,7 +113,7 @@ I'm an IIT Roorkee graduate who likes to know how things work under the hood bef
 | Codeforces | [ashwini_codes](https://codeforces.com/profile/ashwini_codes) | 1490, Specialist (max 1495) | 54 rated rounds |
 | Codeforces | [ashwini_doesnt_code](https://codeforces.com/profile/ashwini_doesnt_code) | 1322, Pupil (max 1423, Specialist) | 19 rated rounds |
 | LeetCode | [valogreaterthanbgmi](https://leetcode.com/u/valogreaterthanbgmi/) | **1759** (max 1818), top 10.45% | 584 solved, 30 contests |
-| CodeChef | | 1687, 3★ | 65 solved |
+| CodeChef | [grimmjaw001](https://www.codechef.com/users/grimmjaw001) | 1687, 3★ (max 1687) | 65 solved, 8 contests |
 
 <p align="center">
   <a href="https://leetcode.com/u/valogreaterthanbgmi/"><img src="https://leetcard.jacoblin.cool/valogreaterthanbgmi?theme=light,dark&font=Inter&ext=contest" alt="LeetCode stats for valogreaterthanbgmi" /></a>
