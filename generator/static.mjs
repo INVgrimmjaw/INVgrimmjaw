@@ -176,7 +176,7 @@ function section({ n, title, note, color }, i) {
   const W = 880, H = 64;
   const tw = t.width(title, { font: 'display', weight: 600, size: 21, spacing: -0.2 });
   const nw = note ? t.width(note, { font: 'mono', weight: 500, size: 11.5, spacing: 0.4 }) + 22 : 0;
-  const lx0 = 86 + tw + 22, lx1 = W - 34 - nw;
+  const lx0 = 86 + tw + 22, lx1 = note ? W - 28 - nw : W - 34;
   const line = `M${n1(lx0)} 32H${n1(lx1)}`;
   const css = `
 .spark{animation:spark 5s cubic-bezier(.45,0,.2,1) infinite;animation-delay:${(i * 0.7).toFixed(1)}s}
