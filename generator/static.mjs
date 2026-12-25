@@ -46,7 +46,7 @@ function band({ cx, cy, maxW, maxH, R = 100, L = 60, ribs = 240, twist = 0.5, ti
   // A half-twisted band has a single edge: one side runs into the other.
   const edge = [...raw.map(([a]) => map(a)), ...raw.map(([, b]) => map(b))];
   const edgeD = `M${edge.map((p) => `${n1(p[0])} ${n1(p[1])}`).join('L')}Z`;
-  const base = '#8d7fe4';
+  const base = '#8576ee';
   const lit = NEON.map((c) => core(c, 0.78));
   const css = `
 .rb{animation:lap ${period}s linear infinite}
@@ -70,7 +70,7 @@ function header() {
   const nameB = t.text('Anand', { x: left, y: 184, font: 'display', weight: 300, size: 56, spacing: -1, attrs: 'fill="#fff"' });
   const label = t.text('SOFTWARE ENGINEER  ·  IIT ROORKEE', { x: left + 2, y: 58, font: 'mono', weight: 500, size: 12, spacing: 2.6, attrs: `fill="${C.text3}"` });
   const roleLines = roles
-    .map(([s, color], i) => `<g class="role r${i}" style="animation-delay:${i * 3}s"><circle cx="${left + 5}" cy="231" r="4" fill="${core(color, 0.5)}" stroke="${color}" stroke-width="1.5"/>${t.text(s, { x: left + 20, y: 237, size: 18, weight: 500, attrs: 'fill="#ffffff"' })}</g>`)
+    .map(([s, color], i) => `<g class="role r${i}" style="animation-delay:${i * 3}s"><circle cx="${left + 5}" cy="231" r="4" fill="${core(color, 0.5)}" stroke="${color}" stroke-width="1.5"/>${t.text(s, { x: left + 20, y: 237, size: 18, weight: 500, attrs: `fill="${C.text}"` })}</g>`)
     .join('');
   const seg = [0, 1, 2, 3].map((i) => {
     const x0 = left + 2 + i * 82;
@@ -78,7 +78,7 @@ function header() {
   });
   const chipText = 'Open to full-stack and systems roles';
   const chipW = t.width(chipText, { size: 13, weight: 500 }) + 44;
-  const chip = `<g transform="translate(${left} 256)">${panel(0, 0, chipW, 28, { r: 14, fill: 'rgba(255,255,255,0.06)' })}<circle class="pulse" cx="16" cy="14" r="4" fill="${C.green}"/><circle cx="16" cy="14" r="4" fill="${core(C.green, 0.5)}"/>${t.text(chipText, { x: 30, y: 18.5, size: 13, weight: 500, attrs: `fill="${C.text}"` })}</g>`;
+  const chip = `<g transform="translate(${left} 256)">${panel(0, 0, chipW, 28, { r: 14, fill: '#ffffff' })}<circle class="pulse" cx="16" cy="14" r="4" fill="${C.green}"/><circle cx="16" cy="14" r="4" fill="${core(C.green, 0.5)}"/>${t.text(chipText, { x: 30, y: 18.5, size: 13, weight: 500, attrs: `fill="${C.text}"` })}</g>`;
 
   const css = `
 .float{animation:float 7s ease-in-out infinite alternate}
@@ -94,10 +94,10 @@ function header() {
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}${ring.css}`;
   const defs = `<linearGradient id="nameB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.lilac}"/><stop offset=".55" stop-color="${C.pink}"/><stop offset="1" stop-color="${C.amber}"/></linearGradient>
 <mask id="nameMask">${nameB}</mask>
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#ffffff" fill-opacity=".16"/></pattern>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="${C.hair}" fill-opacity=".16"/></pattern>
 <radialGradient id="dotFade" cx=".79" cy=".5" r=".42"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
 <mask id="dotMask"><rect width="${W}" height="${H}" fill="url(#dotFade)"/></mask>
-<radialGradient id="bandGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b7bff" stop-opacity=".42"/><stop offset="1" stop-color="#8b7bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="bandGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b7cf6" stop-opacity=".16"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></radialGradient>
 <clipPath id="frame"><rect width="${W}" height="${H}" rx="24"/></clipPath>`;
   const body = `<g clip-path="url(#frame)">${stage(W, H, 24)}
 <rect width="${W}" height="${H}" fill="url(#dots)" mask="url(#dotMask)"/>
@@ -152,11 +152,11 @@ function button({ label, icon, color }, i) {
 .sheen{animation:sheen 7s ease-in-out infinite;animation-delay:${(i * 0.45).toFixed(2)}s}
 @keyframes sheen{0%{transform:translateX(0)}22%,100%{transform:translateX(${W + 120}px)}}`;
   const defs = `<clipPath id="pc"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${H / 2 - 1}"/></clipPath>
-<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".16"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient>`;
   const ax = W - 18 - 10;
-  const body = `${panel(0.5, 0.5, W - 1, H - 1, { r: H / 2 - 0.5, fill: '#130b44' })}
+  const body = `${panel(0.5, 0.5, W - 1, H - 1, { r: H / 2 - 0.5, fill: '#ffffff', shadow: false })}
 <g clip-path="url(#pc)"><g class="sheen"><rect x="-70" y="-10" width="46" height="${H + 20}" fill="url(#sh)" transform="skewX(-18)"/></g></g>
-<g transform="translate(16 10)">${tube(ICONS[icon], color, { width: 1.9 })}</g>
+<g transform="translate(16 10)"><path d="${ICONS[icon]}" stroke="${core(color)}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
 ${t.text(label, { x: 48, y: 27, size: 14, weight: 600, attrs: `fill="${C.text}"` })}
 <path d="M${ax} ${H / 2 + 4}l7-7 M${ax + 2} ${H / 2 - 3}h5v5" stroke="${C.text3}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   return svg({ w: W, h: H, title: label, css, defs, body, type: t });
@@ -232,7 +232,7 @@ function about() {
       const dur = Math.max(0.3, val.length * charT);
       const timing = `animation-duration:${dur.toFixed(2)}s;animation-timing-function:steps(${val.length});animation-delay:${time.toFixed(2)}s`;
       lines.push(`<g class="out" style="animation-delay:${time.toFixed(2)}s">${prompt(y)}</g>${mono(val, cmdX, y, C.text, 600)}
-<rect class="cv" style="${timing}" x="${n1(cmdX - 1)}" y="${y - 14}" width="${n1(w + 4)}" height="19" fill="#0c0733"/>
+<rect class="cv" style="${timing}" x="${n1(cmdX - 1)}" y="${y - 14}" width="${n1(w + 4)}" height="19" fill="${C.term}"/>
 <rect class="cur c${k}" style="${timing}" x="${n1(cmdX)}" y="${y - 13}" width="${n1(cw)}" height="17" rx="1.5" fill="${C.lilac}"/>`);
       keyframes.push(`.c${k}{animation-name:c${k}}@keyframes c${k}{0%{opacity:1;transform:none}99.9%{opacity:1;transform:translateX(${n1(w)}px)}100%{opacity:0;transform:translateX(${n1(w)}px)}}`);
       k++;
@@ -263,8 +263,8 @@ ${keyframes.join('\n')}
 .blink{animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}`;
   const body = `${stage(W, H, 22)}
-<rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="16" fill="#0c0733"/>
-<path d="M14.6 46.5H${W - 14.6}" stroke="#ffffff" stroke-opacity=".1" stroke-width="1.2"/>
+<rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="16" fill="${C.term}"/>
+<path d="M14.6 46.5H${W - 14.6}" stroke="${C.hair}" stroke-opacity=".1" stroke-width="1.2"/>
 <path d="M34 26l5 4.5l-5 4.5 M42 35h8" stroke="${C.text3}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 ${t.text('ashwini@iitr: ~', { x: W / 2, y: 35, anchor: 'middle', font: 'mono', weight: 500, size: 12, attrs: `fill="${C.text3}"` })}
 ${t.text('zsh', { x: W - 36, y: 35, anchor: 'end', font: 'mono', weight: 500, size: 12, attrs: `fill="${C.text3}"` })}
@@ -312,7 +312,7 @@ function card(p, i) {
   for (const c of p.chips) {
     const w = t.width(c, { font: 'mono', weight: 500, size: 10.5 }) + 18;
     if (cx + w > W - 16) break;
-    chips.push(`<rect x="${n1(cx)}" y="236" width="${n1(w)}" height="21" rx="10.5" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".15" stroke-width="1.1"/>${t.text(c, { x: cx + 9, y: 250, font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text2}"` })}`);
+    chips.push(`<rect x="${n1(cx)}" y="236" width="${n1(w)}" height="21" rx="10.5" fill="${C.hair}" fill-opacity=".06" stroke="${C.hair}" stroke-opacity=".15" stroke-width="1.1"/>${t.text(c, { x: cx + 9, y: 250, font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text2}"` })}`);
     cx += w + 6;
   }
   const css = `${scene.css}
@@ -320,12 +320,12 @@ function card(p, i) {
 @keyframes sweep{0%{transform:translateX(0)}16%,100%{transform:translateX(${W + 200}px)}}`;
   const defs = `${scene.defs}<clipPath id="sceneClip"><rect width="${scenes.SW}" height="${scenes.SH}" rx="12"/></clipPath>
 <clipPath id="cardClip"><rect width="${W}" height="${H}" rx="20"/></clipPath>
-<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="#ffffff" stroke-opacity=".045" stroke-width="1"/></pattern>
-<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="${C.hair}" stroke-opacity=".045" stroke-width="1"/></pattern>
+<linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".07"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient>`;
   const body = `<g clip-path="url(#cardClip)">${stage(W, H, 20)}
-<g transform="translate(16 16)"><rect width="${scenes.SW}" height="${scenes.SH}" rx="12" fill="#0d0836"/><rect width="${scenes.SW}" height="${scenes.SH}" rx="12" fill="url(#grid)"/>
+<g transform="translate(16 16)"><rect width="${scenes.SW}" height="${scenes.SH}" rx="12" fill="${C.well}"/><rect width="${scenes.SW}" height="${scenes.SH}" rx="12" fill="url(#grid)"/>
 <g clip-path="url(#sceneClip)">${scene.body}</g>
-<rect x=".6" y=".6" width="${scenes.SW - 1.2}" height="${scenes.SH - 1.2}" rx="11.4" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.2"/></g>
+<rect x=".6" y=".6" width="${scenes.SW - 1.2}" height="${scenes.SH - 1.2}" rx="11.4" fill="none" stroke="${C.hair}" stroke-opacity=".12" stroke-width="1.2"/></g>
 ${t.text(`${num}  ·  ${p.label}`, { x: 16, y: 174, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(color, 0.6)}"` })}
 ${t.text(p.metric, { x: W - 16, y: 174, anchor: 'end', font: 'mono', weight: 500, size: 10.5, spacing: 1.1, attrs: `fill="${C.text3}"` })}
 ${t.text(p.title, { x: 16, y: 202, font: 'display', weight: 600, size: 19, spacing: -0.2, attrs: `fill="${C.text}"` })}
@@ -365,13 +365,13 @@ function stack() {
         x = 28 + labelW;
         rowY += 38;
       }
-      chips.push(`<rect x="${n1(x)}" y="${rowY}" width="${n1(w)}" height="30" rx="15" fill="#ffffff" fill-opacity=".055" stroke="#ffffff" stroke-opacity=".15" stroke-width="1.1"/><circle cx="${n1(x + 15)}" cy="${rowY + 15}" r="3.4" fill="${color}" fill-opacity=".35"/><circle class="led" style="animation-delay:${(n * 0.09).toFixed(2)}s" cx="${n1(x + 15)}" cy="${rowY + 15}" r="3.4" fill="${core(color, 0.45)}"/>${t.text(item, { x: x + 25, y: rowY + 19.5, size: 13, weight: 500, attrs: `fill="${C.text}"` })}`);
+      chips.push(`<rect x="${n1(x)}" y="${rowY}" width="${n1(w)}" height="30" rx="15" fill="${C.hair}" fill-opacity=".055" stroke="${C.hair}" stroke-opacity=".15" stroke-width="1.1"/><circle cx="${n1(x + 15)}" cy="${rowY + 15}" r="3.4" fill="${color}" fill-opacity=".35"/><circle class="led" style="animation-delay:${(n * 0.09).toFixed(2)}s" cx="${n1(x + 15)}" cy="${rowY + 15}" r="3.4" fill="${core(color, 0.45)}"/>${t.text(item, { x: x + 25, y: rowY + 19.5, size: 13, weight: 500, attrs: `fill="${C.text}"` })}`);
       x += w + 8;
       n++;
     }
     rows.push(`${t.text(group, { x: 28, y: y + 19, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${core(color, 0.6)}"` })}${chips.join('')}`);
     y = rowY + 30 + 16;
-    if (g < STACK.length - 1) rows.push(`<path d="M28 ${y - 8}H${W - 28}" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.2"/>`);
+    if (g < STACK.length - 1) rows.push(`<path d="M28 ${y - 8}H${W - 28}" stroke="${C.hair}" stroke-opacity=".07" stroke-width="1.2"/>`);
   });
   const H = y + 12;
   const css = `
@@ -400,11 +400,11 @@ function footer() {
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(${W - 112}px)}}`;
   const body = `${stage(W, H, 22)}
 ${tubes}
-<g class="run"><circle cx="56" cy="34" r="14" fill="url(#fh)"/><circle cx="56" cy="34" r="2.6" fill="#ffffff"/></g>
+<g class="run"><circle cx="56" cy="34" r="14" fill="url(#fh)"/><circle cx="56" cy="34" r="2.6" fill="${C.violet}"/></g>
 ${t.text('Every picture on this page is drawn by code in this repository.', { x: W / 2, y: 70, anchor: 'middle', size: 14, weight: 500, attrs: `fill="${C.text}"` })}
 ${t.text('The telemetry and activity panels redraw themselves every day from live data.', { x: W / 2, y: 91, anchor: 'middle', size: 12.5, weight: 400, attrs: `fill="${C.text3}"` })}
 ${panel(0.5, 0.5, W - 1, H - 1, { r: 22, fill: 'none' })}`;
-  const defs = `<radialGradient id="fh"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#cfc9ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfc9ff" stop-opacity="0"/></radialGradient>`;
+  const defs = `<radialGradient id="fh"><stop offset="0" stop-color="#8b7cf6" stop-opacity=".55"/><stop offset=".35" stop-color="#8b7cf6" stop-opacity=".22"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></radialGradient>`;
   return svg({ w: W, h: H, title: 'Every picture on this page is drawn by code in this repository; the live panels redraw every day.', css, defs, body, type: t });
 }
 

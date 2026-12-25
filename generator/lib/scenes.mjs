@@ -35,7 +35,7 @@ export function feed(t, col) {
     const y = 10 + k * 46;
     const a = [0.72, 0.5, 0.62][k % 3];
     const b = [0.78, 0.92, 0.6][k % 3];
-    return `<g><rect x="12" y="${y}" width="246" height="38" rx="10" fill="#ffffff" fill-opacity=".05" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.2"/>
+    return `<g><rect x="12" y="${y}" width="246" height="38" rx="10" fill="${C.hair}" fill-opacity=".05" stroke="${C.hair}" stroke-opacity=".12" stroke-width="1.2"/>
 <circle cx="31" cy="${y + 19}" r="9" fill="${c}" fill-opacity=".85"/><circle cx="31" cy="${y + 19}" r="4" fill="${core(c, 0.4)}"/>
 <rect x="48" y="${y + 10}" width="${n1(96 * a)}" height="6" rx="3" fill="${C.text2}" fill-opacity=".7"/>
 <rect x="48" y="${y + 23}" width="${n1(150 * b)}" height="5" rx="2.5" fill="${C.text3}" fill-opacity=".4"/>
@@ -50,7 +50,7 @@ export function feed(t, col) {
 <rect x="270" y="0" width="138" height="132" fill="url(#fade)"/>
 ${floaters}
 <circle cx="339" cy="64" r="34" fill="url(#hp)"/>
-<circle cx="339" cy="64" r="23" fill="#140c45" stroke="${C.pink}" stroke-opacity=".6" stroke-width="1.4"/>
+<circle cx="339" cy="64" r="23" fill="#ffffff" stroke="${C.pink}" stroke-opacity=".6" stroke-width="1.4"/>
 <g class="beat"><path transform="translate(339 66)" d="${heart(1.5)}" fill="${C.pink}"/></g>
 ${t.text('cheer', { x: 339, y: 112, anchor: 'middle', font: 'mono', weight: 500, size: 10, spacing: 1.4, attrs: `fill="${C.text3}"` })}`;
   const css = `
@@ -62,7 +62,7 @@ ${t.text('cheer', { x: 339, y: 112, anchor: 'middle', font: 'mono', weight: 500,
 .u1{animation-name:up1}
 @keyframes up0{0%{opacity:0;transform:translate(0,10px) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(-16px,-46px) scale(1.1)}}
 @keyframes up1{0%{opacity:0;transform:translate(0,10px) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(18px,-44px) scale(1.1)}}`;
-  const defs = `<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0d0836" stop-opacity="0"/><stop offset=".25" stop-color="#0d0836" stop-opacity=".9"/><stop offset="1" stop-color="#0d0836"/></linearGradient>${halo('hp', C.pink)}`;
+  const defs = `<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="${C.well}" stop-opacity="0"/><stop offset=".25" stop-color="${C.well}" stop-opacity=".9"/><stop offset="1" stop-color="${C.well}"/></linearGradient>${halo('hp', C.pink)}`;
   return { body, css, defs };
 }
 
@@ -72,7 +72,7 @@ export function gateway(t, col) {
   const servers = ['woocommerce', 'utilities', 'notes'];
   const clients = ['Claude Code', 'Cursor', 'Inspector'];
   const node = (x, y, w, label, c, mono = true) =>
-    `<rect x="${x}" y="${y - 12}" width="${w}" height="24" rx="12" fill="#140c45" stroke="${c}" stroke-opacity=".55" stroke-width="1.2"/>
+    `<rect x="${x}" y="${y - 12}" width="${w}" height="24" rx="12" fill="#ffffff" stroke="${c}" stroke-opacity=".55" stroke-width="1.2"/>
 <circle cx="${x + 12}" cy="${y}" r="3" fill="${core(c, 0.5)}"/>${t.text(label, { x: x + 21, y: y + 3.6, font: mono ? 'mono' : 'sans', weight: 500, size: 10, attrs: `fill="${C.text2}"` })}`;
   const inPath = (y) => `M104 ${y}C134 ${y} 134 66 162 66`;
   const outPath = (y) => `M246 66C276 66 276 ${y} 304 ${y}`;
@@ -82,12 +82,12 @@ export function gateway(t, col) {
   const packets = ys
     .map((y, i) => packet(inPath(y), NEON[i], 2.4, -(i * 0.8), true) + packet(inPath(y), NEON[i], 2.4, -(i * 0.8) - 1.2, false) + packet(outPath(y), NEON[(i + 1) % 4], 2.4, -(i * 0.8) - 0.6, false))
     .join('');
-  const body = `<g stroke="#b3a6ff" stroke-opacity=".28" stroke-width="1.2" fill="none">${links}</g>
+  const body = `<g stroke="${C.lilac}" stroke-opacity=".5" stroke-width="1.2" fill="none">${links}</g>
 ${packets}
 ${ys.map((y, i) => node(6, y, 98, servers[i], NEON[i])).join('')}
 ${ys.map((y, i) => node(304, y, 98, clients[i], NEON[(i + 1) % 4], false)).join('')}
 <g class="ping"><rect x="162" y="44" width="84" height="44" rx="14" fill="none" stroke="${col}" stroke-width="1.4"/></g>
-<rect x="162" y="44" width="84" height="44" rx="14" fill="#1a1060" stroke="${col}" stroke-opacity=".9" stroke-width="1.4"/>
+<rect x="162" y="44" width="84" height="44" rx="14" fill="#ffffff" stroke="${col}" stroke-opacity=".9" stroke-width="1.4"/>
 <rect x="162" y="44" width="84" height="44" rx="14" fill="url(#glass)"/>
 ${t.text('gateway', { x: 204, y: 63, anchor: 'middle', weight: 600, size: 12, attrs: `fill="${C.text}"` })}
 ${t.text('/mcp', { x: 204, y: 78, anchor: 'middle', font: 'mono', weight: 500, size: 10, attrs: `fill="${core(col, 0.6)}"` })}
@@ -121,12 +121,12 @@ export function engine(t, col) {
   ];
   const nodeW = 56;
   const pipe = nodes
-    .map(([label, x], i) => `<rect x="${x - nodeW / 2}" y="50" width="${nodeW}" height="30" rx="9" fill="#140c45" stroke="${NEON[i]}" stroke-opacity=".7" stroke-width="1.2"/>${t.text(label, { x, y: 69, anchor: 'middle', weight: 600, size: label.length > 8 ? 9 : 10.5, attrs: `fill="${C.text}"` })}${t.text(`core ${i + 1}`, { x, y: 96, anchor: 'middle', font: 'mono', weight: 500, size: 9, attrs: `fill="${C.text3}"` })}`)
+    .map(([label, x], i) => `<rect x="${x - nodeW / 2}" y="50" width="${nodeW}" height="30" rx="9" fill="#ffffff" stroke="${NEON[i]}" stroke-opacity=".7" stroke-width="1.2"/>${t.text(label, { x, y: 69, anchor: 'middle', weight: 600, size: label.length > 8 ? 9 : 10.5, attrs: `fill="${C.text}"` })}${t.text(`core ${i + 1}`, { x, y: 96, anchor: 'middle', font: 'mono', weight: 500, size: 9, attrs: `fill="${C.text3}"` })}`)
     .join('');
   // A ring buffer between each pair of threads: slots that light up in turn.
   const queue = (x0) =>
     Array.from({ length: 5 }, (_, k) => `<rect class="slot" style="animation-delay:${(k * 0.14).toFixed(2)}s" x="${x0 + k * 7}" y="61" width="5" height="9" rx="1.5" fill="${col}"/>`).join('');
-  const body = `<rect x="140" y="10" width="1.2" height="112" fill="#ffffff" fill-opacity=".1"/>
+  const body = `<rect x="140" y="10" width="1.2" height="112" fill="${C.hair}" fill-opacity=".1"/>
 ${book}
 <path d="M14 66.5H128" stroke="${C.text3}" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="3 3"/>
 ${t.text('SPREAD', { x: 14, y: 63, font: 'mono', weight: 500, size: 8.5, spacing: 1, attrs: `fill="${C.text3}"` })}
@@ -166,11 +166,11 @@ export function signal(t, col) {
     ma.push(`${n1(x)} ${n1(avg)}`);
   }
   const level = (y, c, label) =>
-    `<path d="M0 ${y}H${SW}" stroke="${c}" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="5 4"/><rect x="${SW - 52}" y="${y - 8}" width="46" height="16" rx="8" fill="#0d0836" stroke="${c}" stroke-opacity=".8" stroke-width="1.2"/>${t.text(label, { x: SW - 29, y: y + 3.4, anchor: 'middle', font: 'mono', weight: 600, size: 9, attrs: `fill="${core(c, 0.55)}"` })}`;
+    `<path d="M0 ${y}H${SW}" stroke="${c}" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="5 4"/><rect x="${SW - 52}" y="${y - 8}" width="46" height="16" rx="8" fill="${C.well}" stroke="${c}" stroke-opacity=".8" stroke-width="1.2"/>${t.text(label, { x: SW - 29, y: y + 3.4, anchor: 'middle', font: 'mono', weight: 600, size: 9, attrs: `fill="${core(c, 0.55)}"` })}`;
   const pillW = t.width('STRONG BUY', { weight: 700, size: 10.5, spacing: 0.6 }) + 30;
   const body = `<g class="tape">${candles}<path d="M${ma.join('L')}" stroke="${C.amber}" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>
 ${level(30, C.green, 'T1')}${level(62, C.blue, 'ENTRY')}${level(100, C.red, 'SL')}
-<rect x="10" y="10" width="${n1(pillW)}" height="22" rx="11" fill="#0d0836" stroke="${C.green}" stroke-width="1.3"/><rect x="10" y="10" width="${n1(pillW)}" height="22" rx="11" fill="${C.green}" fill-opacity=".16"/>
+<rect x="10" y="10" width="${n1(pillW)}" height="22" rx="11" fill="${C.well}" stroke="${C.green}" stroke-width="1.3"/><rect x="10" y="10" width="${n1(pillW)}" height="22" rx="11" fill="${C.green}" fill-opacity=".16"/>
 <circle class="blink" cx="22" cy="21" r="3.2" fill="${C.green}"/>
 ${t.text('STRONG BUY', { x: 31, y: 25, weight: 700, size: 10.5, spacing: 0.6, attrs: `fill="${core(C.green, 0.45)}"` })}`;
   const css = `
@@ -191,9 +191,9 @@ export function agent(t, col) {
   const doneW = t.width(done, { weight: 500, size: 11 }) + 40;
   const right = 262;
   const bubbles = [
-    `<g class="msg" style="animation-delay:0s"><rect x="${n1(right - askW)}" y="10" width="${n1(askW)}" height="26" rx="13" fill="${C.violet}" fill-opacity=".75"/>${t.text(ask, { x: right - askW + 11, y: 27, weight: 500, size: 11, attrs: `fill="#ffffff"` })}</g>`,
-    `<g class="msg" style="animation-delay:1.1s"><rect x="12" y="48" width="${n1(toolW)}" height="26" rx="13" fill="#140c45" stroke="${C.green}" stroke-opacity=".6" stroke-width="1.2"/><g class="spin"><circle cx="26" cy="61" r="4.5" stroke="${C.green}" stroke-width="1.5" stroke-dasharray="20 8" fill="none"/></g>${t.text(tool, { x: 37, y: 64.6, font: 'mono', weight: 500, size: 10, attrs: `fill="${core(C.green, 0.5)}"` })}</g>`,
-    `<g class="msg" style="animation-delay:2.2s"><rect x="12" y="86" width="${n1(doneW)}" height="26" rx="13" fill="#ffffff" fill-opacity=".08" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.2"/>${check(27, 99, 1, C.green)}${t.text(done, { x: 38, y: 103, weight: 500, size: 11, attrs: `fill="${C.text}"` })}</g>`,
+    `<g class="msg" style="animation-delay:0s"><rect x="${n1(right - askW)}" y="10" width="${n1(askW)}" height="26" rx="13" fill="${C.violet}"/>${t.text(ask, { x: right - askW + 11, y: 27, weight: 500, size: 11, attrs: `fill="#ffffff"` })}</g>`,
+    `<g class="msg" style="animation-delay:1.1s"><rect x="12" y="48" width="${n1(toolW)}" height="26" rx="13" fill="#ffffff" stroke="${C.green}" stroke-opacity=".6" stroke-width="1.2"/><g class="spin"><circle cx="26" cy="61" r="4.5" stroke="${C.green}" stroke-width="1.5" stroke-dasharray="20 8" fill="none"/></g>${t.text(tool, { x: 37, y: 64.6, font: 'mono', weight: 500, size: 10, attrs: `fill="${core(C.green, 0.5)}"` })}</g>`,
+    `<g class="msg" style="animation-delay:2.2s"><rect x="12" y="86" width="${n1(doneW)}" height="26" rx="13" fill="${C.hair}" fill-opacity=".08" stroke="${C.hair}" stroke-opacity=".16" stroke-width="1.2"/>${check(27, 99, 1, C.green)}${t.text(done, { x: 38, y: 103, weight: 500, size: 11, attrs: `fill="${C.text}"` })}</g>`,
   ].join('');
   const bars = Array.from({ length: 11 }, (_, k) => {
     const h = 8 + ((k * 7) % 11) * 2.2;
@@ -201,7 +201,7 @@ export function agent(t, col) {
   }).join('');
   const body = `${bubbles}
 <circle cx="341" cy="48" r="30" fill="url(#mh)"/>
-<circle cx="341" cy="48" r="20" fill="#140c45" stroke="${col}" stroke-opacity=".8" stroke-width="1.4"/>
+<circle cx="341" cy="48" r="20" fill="#ffffff" stroke="${col}" stroke-opacity=".8" stroke-width="1.4"/>
 <path d="M337 41a4 4 0 0 1 8 0v7a4 4 0 0 1-8 0Z M332.5 47a8.5 8.5 0 0 0 17 0 M341 55.5V60" stroke="${core(col, 0.5)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
 ${bars}`;
   const css = `
@@ -250,7 +250,7 @@ export function swarm(t, col) {
     `\n.fl{opacity:0;animation:16s linear infinite}` +
     win.map(([a, b], i) => `\n.f${i}{animation-name:fl${i}}@keyframes fl${i}{0%{opacity:0}${a > 0 ? `${a - 0.01}%{opacity:0}` : ''}${a}%{opacity:1}${b - 0.01}%{opacity:1}${b < 100 ? `${b}%{opacity:0}` : ''}100%{opacity:${b === 100 ? 1 : 0}}}`).join('') +
     `\n.f0{opacity:1}`;
-  const ground = `<path d="M0 124H${SW}" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.2"/>`;
+  const ground = `<path d="M0 124H${SW}" stroke="${C.hair}" stroke-opacity=".12" stroke-width="1.2"/>`;
   const body = `${ground}${labels}${t.text('17 DRONES · 240 HZ', { x: SW - 12, y: 20, anchor: 'end', font: 'mono', weight: 500, size: 9.5, spacing: 1.2, attrs: `fill="${C.text3}"` })}${drones}`;
   return { body, css, defs: halo('dh', col) + halo('rh', C.red) };
 }
@@ -282,7 +282,7 @@ export function cube(t, col) {
       return `<path d="${st.d}" fill="${st.home}"><animate attributeName="fill" dur="12s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.2;.4;.6;.8;1" values="${values}"/></path>`;
     })
     .join('');
-  const outline = `<path d="M${[P(0, 0, 3), P(3, 0, 3), P(3, 3, 3), P(0, 3, 3)].map((p) => p.map(n1).join(' ')).join('L')}Z M${[P(3, 0, 3), P(3, 0, 0), P(3, 3, 0), P(0, 3, 0), P(0, 3, 3)].map((p) => p.map(n1).join(' ')).join('L')} M${P(3, 3, 3).map(n1).join(' ')}L${P(3, 3, 0).map(n1).join(' ')}" fill="#0a0626" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.2" stroke-linejoin="round"/>`;
+  const outline = `<path d="M${[P(0, 0, 3), P(3, 0, 3), P(3, 3, 3), P(0, 3, 3)].map((p) => p.map(n1).join(' ')).join('L')}Z M${[P(3, 0, 3), P(3, 0, 0), P(3, 3, 0), P(0, 3, 0), P(0, 3, 3)].map((p) => p.map(n1).join(' ')).join('L')} M${P(3, 3, 3).map(n1).join(' ')}L${P(3, 3, 0).map(n1).join(' ')}" fill="#1d1a33" stroke="${C.hair}" stroke-opacity=".16" stroke-width="1.2" stroke-linejoin="round"/>`;
   const moves = ["R", "U", "R'", "U'", "F2", "L'", "D", "B2", "R'"];
   let x = 170;
   const tokens = moves.map((m) => {
@@ -299,7 +299,7 @@ export function cube(t, col) {
   const bar = stages
     .map((label, i) => {
       const sx = 170 + i * (segW + 6);
-      return `<rect x="${sx}" y="80" width="${segW}" height="6" rx="3" fill="#ffffff" fill-opacity=".1"/><g class="stg g${i}"><rect x="${sx}" y="80" width="${segW}" height="6" rx="3" fill="${NEON[i]}"/></g>${t.text(label, { x: sx, y: 102, font: 'mono', weight: 600, size: 9.5, spacing: 1, attrs: `fill="${C.text3}"` })}`;
+      return `<rect x="${sx}" y="80" width="${segW}" height="6" rx="3" fill="${C.hair}" fill-opacity=".1"/><g class="stg g${i}"><rect x="${sx}" y="80" width="${segW}" height="6" rx="3" fill="${NEON[i]}"/></g>${t.text(label, { x: sx, y: 102, font: 'mono', weight: 600, size: 9.5, spacing: 1, attrs: `fill="${C.text3}"` })}`;
     })
     .join('');
   const body = `${outline}${cubeSvg}
@@ -345,7 +345,7 @@ export function radar(t, col) {
     .map(([s, c], i) => {
       const x = 150 + i * (pillW + 20);
       const arrow = i < 2 ? `<path d="M${x + pillW + 6} 31l5 5l-5 5" stroke="${C.text3}" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : '';
-      return `<rect x="${x}" y="25" width="${pillW}" height="22" rx="11" fill="#140c45" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.2"/><g class="st s${i}"><rect x="${x}" y="25" width="${pillW}" height="22" rx="11" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.3"/></g>${t.text(s, { x: x + pillW / 2, y: 39.6, anchor: 'middle', font: 'mono', weight: 600, size: 9.5, spacing: 0.8, attrs: `fill="${C.text}"` })}${arrow}`;
+      return `<rect x="${x}" y="25" width="${pillW}" height="22" rx="11" fill="#ffffff" stroke="${C.hair}" stroke-opacity=".16" stroke-width="1.2"/><g class="st s${i}"><rect x="${x}" y="25" width="${pillW}" height="22" rx="11" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.3"/></g>${t.text(s, { x: x + pillW / 2, y: 39.6, anchor: 'middle', font: 'mono', weight: 600, size: 9.5, spacing: 0.8, attrs: `fill="${C.text}"` })}${arrow}`;
     })
     .join('');
   const hpW = 232;
@@ -357,9 +357,9 @@ ${t.text('ZOMBIE AI', { x: 150, y: 16, font: 'mono', weight: 600, size: 9.5, spa
 ${pills}
 ${t.text('PLAYER HEALTH', { x: 150, y: 76, font: 'mono', weight: 600, size: 9.5, spacing: 1.2, attrs: `fill="${C.text3}"` })}
 ${t.text('120 HP · 5 per strike', { x: 150 + hpW, y: 76, anchor: 'end', font: 'mono', weight: 500, size: 9.5, attrs: `fill="${core(col, 0.6)}"` })}
-<rect x="150" y="84" width="${hpW}" height="10" rx="5" fill="#ffffff" fill-opacity=".1"/>
+<rect x="150" y="84" width="${hpW}" height="10" rx="5" fill="${C.hair}" fill-opacity=".1"/>
 <g class="hp"><rect x="150" y="84" width="${hpW}" height="10" rx="5" fill="url(#hpg)"/></g>
-${Array.from({ length: 11 }, (_, k) => `<rect x="${n1(150 + ((k + 1) * hpW) / 12 - 0.6)}" y="84" width="1.2" height="10" fill="#0d0836"/>`).join('')}`;
+${Array.from({ length: 11 }, (_, k) => `<rect x="${n1(150 + ((k + 1) * hpW) / 12 - 0.6)}" y="84" width="1.2" height="10" fill="${C.well}"/>`).join('')}`;
   const css = `
 .blip{opacity:.85;animation:blip ${T}s linear infinite both}
 @keyframes blip{0%{opacity:1}75%{opacity:.08}100%{opacity:0}}
@@ -394,7 +394,7 @@ export function huffman(t, col) {
   ];
   const node = (k, label, leaf, delay) => {
     const [x, y] = N[k];
-    return `<g class="pop" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="10" fill="${leaf ? '#140c45' : col}" fill-opacity="${leaf ? 1 : 0.25}" stroke="${leaf ? core(col, 0.6) : col}" stroke-width="1.3"/>${t.text(label, { x, y: y + (leaf ? 3.8 : 3.4), anchor: 'middle', font: leaf ? 'sans' : 'mono', weight: leaf ? 700 : 600, size: leaf ? 11 : 9.5, attrs: `fill="${C.text}"` })}</g>`;
+    return `<g class="pop" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="10" fill="${leaf ? '#ffffff' : col}" fill-opacity="${leaf ? 1 : 0.25}" stroke="${leaf ? core(col, 0.6) : col}" stroke-width="1.3"/>${t.text(label, { x, y: y + (leaf ? 3.8 : 3.4), anchor: 'middle', font: leaf ? 'sans' : 'mono', weight: leaf ? 700 : 600, size: leaf ? 11 : 9.5, attrs: `fill="${C.text}"` })}</g>`;
   };
   const edgeSvg = edges
     .map(([p, c, bit, delay]) => {
@@ -423,7 +423,7 @@ export function huffman(t, col) {
   const bits = '0100110011101011000110111010011100101101';
   const bitW = t.width(bits, { font: 'mono', weight: 500, size: 10.5 });
   const stream = `<g class="bits">${t.text(bits + bits, { x: 278, y: 114, font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text3}"` })}</g>`;
-  const body = `<path d="M268 8V124" stroke="#ffffff" stroke-opacity=".1" stroke-width="1.2"/>
+  const body = `<path d="M268 8V124" stroke="${C.hair}" stroke-opacity=".1" stroke-width="1.2"/>
 ${t.text('CODES', { x: 344, y: 22, font: 'mono', weight: 600, size: 9, spacing: 1.2, attrs: `fill="${C.text3}"` })}
 ${edgeSvg}${nodes}${codes}
 <g clip-path="url(#bitClip)">${stream}</g>
@@ -455,7 +455,7 @@ export function repos(t, col) {
     }
   const body = `${cells}
 <circle cx="${SW / 2}" cy="${SH / 2}" r="34" fill="url(#rh2)"/>
-<circle cx="${SW / 2}" cy="${SH / 2}" r="24" fill="#140c45" stroke="${col}" stroke-width="1.4"/>
+<circle cx="${SW / 2}" cy="${SH / 2}" r="24" fill="#ffffff" stroke="${col}" stroke-width="1.4"/>
 <g class="nudge"><path d="M${SW / 2 - 9} ${SH / 2}H${SW / 2 + 9}M${SW / 2 + 2} ${SH / 2 - 7}l7 7l-7 7" stroke="${core(col, 0.45)}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const css = `
 .tw{opacity:.1;animation:tw 5s ease-in-out infinite}

@@ -51,7 +51,7 @@ function neonLine(pts, color, { shadeTo, delay = 0, width = 2.2, shadeId }) {
   const anim = `class="draw" style="animation-delay:${delay.toFixed(2)}s" pathLength="100"`;
   return `${area}<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path ${anim} d="${d}" stroke="${color}" stroke-opacity=".22" stroke-width="${width + 4.5}"/><path ${anim} d="${d}" stroke="${color}" stroke-width="${width}"/><path ${anim} d="${d}" stroke="${core(color, 0.45)}" stroke-width="1"/></g>`;
 }
-const shadeGrad = (id, color) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
+const shadeGrad = (id, color) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".13"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
 const LINE_CSS = `
 .draw{stroke-dasharray:100 100;animation:draw 2.2s cubic-bezier(.3,.7,.2,1) both}
 @keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
@@ -173,7 +173,7 @@ ${t.text(line2, { x: x + 22, y: y + 136, font: 'mono', weight: 500, size: 10.5, 
     for (const m of [0, 6]) {
       const s = Date.UTC(yy, m, 1) / 1000;
       if (s < t0 || s > t1) continue;
-      years.push(`<path d="M${n1(X(s))} ${pt}V${pb}" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.2"/>${t.text(m ? `Jul ${yy}` : String(yy), { x: X(s), y: pb + 20, anchor: 'middle', font: 'mono', weight: m ? 500 : 600, size: 10, attrs: `fill="${m ? C.text3 : C.text2}"` })}`);
+      years.push(`<path d="M${n1(X(s))} ${pt}V${pb}" stroke="${C.hair}" stroke-opacity=".07" stroke-width="1.2"/>${t.text(m ? `Jul ${yy}` : String(yy), { x: X(s), y: pb + 20, anchor: 'middle', font: 'mono', weight: m ? 500 : 600, size: 10, attrs: `fill="${m ? C.text3 : C.text2}"` })}`);
     }
   const order = cf.accounts.map((a, i) => i).sort((a, b) => cf.accounts[a].rating - cf.accounts[b].rating);
   const lines = order
@@ -279,7 +279,7 @@ ${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C
     const c = Math.floor(k / 7), r = k % 7;
     weekly[c] += n;
     const lvl = n === 0 ? 0 : Math.min(4, Math.ceil((4 * n) / max));
-    const fill = lvl === 0 ? `fill="#ffffff" fill-opacity=".06"` : lvl === 4 ? `fill="${core(C.green, 0.6)}"` : `fill="${C.green}" fill-opacity="${[0, 0.3, 0.55, 0.8][lvl]}"`;
+    const fill = lvl === 0 ? `fill="${C.hair}" fill-opacity=".06"` : lvl === 4 ? `fill="${core(C.green, 0.6)}"` : `fill="${C.green}" fill-opacity="${[0, 0.3, 0.55, 0.8][lvl]}"`;
     colGroups[c].push(`<rect x="${gx0 + c * step}" y="${gy0 + r * step}" width="${cell}" height="${cell}" rx="2.5" ${fill}/>`);
   });
   cells = colGroups.map((g, c) => `<g class="col" style="animation-delay:${(0.3 + c * 0.018).toFixed(3)}s">${g.join('')}</g>`).join('');
@@ -309,11 +309,11 @@ ${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C
   const ph = gy0 + 7 * step + 26 - py;
   const H = py + ph + 16;
   const scanW = 120;
-  defs.push(`<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="gridClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${7 * step}"/></clipPath>`);
+  defs.push(`<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".14"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient><clipPath id="gridClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${7 * step}"/></clipPath>`);
   const panelSvg = `${panel(16, py, W - 32, ph, { r: 18 })}
 ${t.text('CONTRIBUTIONS  ·  WEEK BY WEEK', { x: 38, y: py + 32, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${C.text3}"` })}
 ${t.text(`best week ${weekly[peak]}  ·  updated ${day(data.renderedAt)}`, { x: W - 38, y: py + 32, anchor: 'end', font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text3}"` })}
-<path d="M${gx0} ${lineTop + lineH + 0.6}H${gx0 + gw}" stroke="#ffffff" stroke-opacity=".1" stroke-width="1.2"/>
+<path d="M${gx0} ${lineTop + lineH + 0.6}H${gx0 + gw}" stroke="${C.hair}" stroke-opacity=".1" stroke-width="1.2"/>
 ${neonLine(pts, C.blue, { shadeTo: lineTop + lineH, delay: 0.4, shadeId: 'wk' })}
 <circle class="pulse" cx="${n1(pts[peak][0])}" cy="${n1(pts[peak][1])}" r="3.6" fill="${C.blue}"/><circle cx="${n1(pts[peak][0])}" cy="${n1(pts[peak][1])}" r="3.8" fill="${core(C.blue, 0.4)}" stroke="${C.blue}" stroke-width="1.4"/>
 ${cells}
