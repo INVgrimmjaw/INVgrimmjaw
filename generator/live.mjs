@@ -346,7 +346,8 @@ ${t.text(fit(sub), { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill
     const c = Math.floor(k / 7), r = k % 7;
     counts[i].forEach((n, s) => (weekly[s][c] += n));
     const lvl = level(totals[i]);
-    const fill = lvl === 0 ? `fill="${C.hair}" fill-opacity=".06"` : lvl === 4 ? `fill="${core(C.violet)}"` : `fill="${C.violet}" fill-opacity="${[0, 0.26, 0.48, 0.72][lvl]}"`;
+    // Solid greens, light to deep, as on the portfolio: easy to tell apart from the empty days.
+    const fill = lvl === 0 ? `fill="${C.hair}" fill-opacity=".06"` : `fill="${[null, hot(C.green, 0.32), hot(C.green, 0.6), C.green, core(C.green)][lvl]}"`;
     colGroups[c].push(`<rect x="${gx0 + c * step}" y="${gy0 + r * step}" width="${cell}" height="${cell}" rx="2.5" ${fill}/>`);
   });
   const cells = colGroups.map((g, c) => `<g class="col" style="animation-delay:${(0.3 + c * 0.018).toFixed(3)}s">${g.join('')}</g>`).join('');
