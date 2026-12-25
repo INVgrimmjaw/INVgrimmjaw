@@ -60,17 +60,17 @@ function header() {
   const t = new Type('h');
   const left = 52;
   const roles = [
-    ['builds low-latency C++20 engines', C.blue],
-    ['ships full-stack TypeScript platforms', C.red],
-    ['wires LLM agents into real tools', C.green],
-    ['solves problems on Codeforces, LeetCode and CodeChef', C.pink],
+    ['I build low-latency C++20 engines', C.blue],
+    ['I ship full-stack TypeScript platforms', C.red],
+    ['I wire LLM agents into real tools', C.green],
+    ['I compete on Codeforces, LeetCode and CodeChef', C.pink],
   ];
   const ring = band({ cx: 694, cy: 150, maxW: 300, maxH: 236 });
   const nameA = t.text('Ashwini', { x: left, y: 122, font: 'display', weight: 700, size: 56, spacing: -1.2, attrs: `fill="${C.text}"` });
   const nameB = t.text('Anand', { x: left, y: 184, font: 'display', weight: 300, size: 56, spacing: -1, attrs: 'fill="#fff"' });
   const label = t.text('SOFTWARE ENGINEER  ·  IIT ROORKEE', { x: left + 2, y: 58, font: 'mono', weight: 500, size: 12, spacing: 2.6, attrs: `fill="${C.text3}"` });
   const roleLines = roles
-    .map(([s, color], i) => `<g class="role r${i}" style="animation-delay:${i * 3}s"><circle cx="${left + 5}" cy="231" r="4" fill="${core(color, 0.5)}" stroke="${color}" stroke-width="1.5"/>${t.text(s, { x: left + 20, y: 237, size: 18, weight: 500, attrs: `fill="${C.text2}"` })}</g>`)
+    .map(([s, color], i) => `<g class="role r${i}" style="animation-delay:${i * 3}s"><circle cx="${left + 5}" cy="231" r="4" fill="${core(color, 0.5)}" stroke="${color}" stroke-width="1.5"/>${t.text(s, { x: left + 20, y: 237, size: 18, weight: 500, attrs: 'fill="#ffffff"' })}</g>`)
     .join('');
   const seg = [0, 1, 2, 3].map((i) => {
     const x0 = left + 2 + i * 82;
@@ -114,7 +114,7 @@ ${panel(0.5, 0.5, W - 1, H - 1, { r: 24, fill: 'none' })}
     w: W,
     h: H,
     title: 'Ashwini Anand, software engineer, IIT Roorkee',
-    desc: 'Builds low-latency C++20 engines, ships full-stack TypeScript platforms, wires LLM agents into real tools, and solves problems on Codeforces, LeetCode and CodeChef. Open to full-stack and systems roles.',
+    desc: 'I build low-latency C++20 engines, ship full-stack TypeScript platforms, wire LLM agents into real tools, and compete on Codeforces, LeetCode and CodeChef. Open to full-stack and systems roles.',
     css,
     defs,
     body,
@@ -166,7 +166,7 @@ ${t.text(label, { x: 48, y: 27, size: 14, weight: 600, attrs: `fill="${C.text}"`
 const SECTIONS = [
   { file: 'about', n: '01', title: 'About', note: 'whoami', color: C.blue },
   { file: 'projects', n: '02', title: 'Selected work', note: 'click a card for its repo', color: C.red },
-  { file: 'telemetry', n: '03', title: 'Telemetry', note: 'live · redrawn every day', color: C.green },
+  { file: 'telemetry', n: '03', title: 'Telemetry', note: '', color: C.green },
   { file: 'stack', n: '04', title: 'Stack', note: 'what I build with', color: C.pink },
   { file: 'activity', n: '05', title: 'Activity', note: 'live · from GitHub', color: C.blue },
 ];
@@ -175,8 +175,8 @@ function section({ n, title, note, color }, i) {
   const t = new Type('s');
   const W = 880, H = 64;
   const tw = t.width(title, { font: 'display', weight: 600, size: 21, spacing: -0.2 });
-  const nw = t.width(note, { font: 'mono', weight: 500, size: 11.5, spacing: 0.4 });
-  const lx0 = 86 + tw + 22, lx1 = W - 28 - nw - 22;
+  const nw = note ? t.width(note, { font: 'mono', weight: 500, size: 11.5, spacing: 0.4 }) + 22 : 0;
+  const lx0 = 86 + tw + 22, lx1 = W - 34 - nw;
   const line = `M${n1(lx0)} 32H${n1(lx1)}`;
   const css = `
 .spark{animation:spark 5s cubic-bezier(.45,0,.2,1) infinite;animation-delay:${(i * 0.7).toFixed(1)}s}
@@ -190,7 +190,7 @@ ${t.text(title, { x: 86, y: 40, font: 'display', weight: 600, size: 21, spacing:
 <path class="draw" d="${line}" pathLength="100" stroke-dasharray="100 100" stroke="${color}" stroke-opacity=".45" stroke-width="1.4"/>
 <g fill="none" stroke-linecap="round"><path class="spark" d="${line}" pathLength="100" stroke-dasharray="12 100" stroke="${color}" stroke-width="3.2" filter="url(#glow)"/><path class="spark" d="${line}" pathLength="100" stroke-dasharray="12 100" stroke="${core(color, 0.3)}" stroke-width="1.4"/></g>
 <circle cx="${n1(lx1)}" cy="32" r="3" fill="${core(color, 0.5)}"/>
-${t.text(note, { x: W - 28, y: 36, anchor: 'end', font: 'mono', weight: 500, size: 11.5, spacing: 0.4, attrs: `fill="${C.text3}"` })}
+${note ? t.text(note, { x: W - 28, y: 36, anchor: 'end', font: 'mono', weight: 500, size: 11.5, spacing: 0.4, attrs: `fill="${C.text3}"` }) : ''}
 ${panel(0.5, 0.5, W - 1, H - 1, { r: 18, fill: 'none' })}`;
   return svg({ w: W, h: H, title: `${n} ${title}`, css, body, type: t });
 }

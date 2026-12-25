@@ -6,7 +6,7 @@
 
 <div align="center">
 
-<a href="https://portfolio-8736c.web.app"><img src="assets/header.svg" width="100%" alt="Ashwini Anand, software engineer, IIT Roorkee. Builds low-latency C++20 engines, ships full-stack TypeScript platforms, wires LLM agents into real tools, and solves problems on Codeforces, LeetCode and CodeChef. Open to full-stack and systems roles." /></a>
+<a href="https://portfolio-8736c.web.app"><img src="assets/header.svg" width="100%" alt="Ashwini Anand, software engineer, IIT Roorkee. I build low-latency C++20 engines, ship full-stack TypeScript platforms, wire LLM agents into real tools, and compete on Codeforces, LeetCode and CodeChef. Open to full-stack and systems roles." /></a>
 
 <a href="https://portfolio-8736c.web.app"><img src="assets/link-portfolio.svg" height="44" alt="Portfolio" /></a>
 <a href="https://drive.google.com/file/d/1hNCda8DuY4ideIZ5s-YuBYX_IyfHu2qX/view?usp=drive_link"><img src="assets/link-resume.svg" height="44" alt="Résumé" /></a>
