@@ -126,6 +126,14 @@ async function codechef() {
   const history = m ? JSON.parse(m[1]).map((c) => [Math.round(Date.parse(c.end_date.replace(' ', 'T') + '+05:30') / 1000), Number(c.rating)]) : [];
   // Stars follow from the rating: 1400, 1600, 1800, 2000, 2200, 2500 and 3000+ are 2 to 7 stars.
   const stars = [1400, 1600, 1800, 2000, 2200, 2500].filter((x) => rating >= x).length + 1;
+  // Submissions per day, from the heatmap data on the page, which holds the whole history
+  // (its period picker only filters it). Dates come as YYYY-M-D.
+  const daily = html.match(/userDailySubmissionsStats\s*=\s*(\[.*?\])\s*;/s);
+  if (!daily) throw new Error('codechef: no daily submissions on the page');
+  const days = JSON.parse(daily[1])
+    .map(({ date, value }) => [date.split('-').map((p, i) => (i ? p.padStart(2, '0') : p)).join('-'), Number(value)])
+    .filter((x) => x[1] > 0)
+    .sort((x, y) => (x[0] < y[0] ? -1 : 1));
   return {
     rating,
     maxRating: num(/Highest Rating\s*(\d+)/) ?? Math.max(rating, ...history.map((h) => h[1])),
@@ -133,6 +141,7 @@ async function codechef() {
     solved: num(/Total Problems Solved:\s*(\d+)/),
     contests: history.length || num(/No\. of Contests Participated:\s*<b>\s*(\d+)/),
     history,
+    days,
   };
 }
 

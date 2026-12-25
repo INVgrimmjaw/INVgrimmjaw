@@ -1,13 +1,13 @@
 // Draws the two live panels from public data: telemetry.svg (Codeforces, LeetCode and
-// CodeChef ratings) and activity.svg (active days coding: GitHub, Codeforces and LeetCode,
-// day by day). The workflow runs this every
+// CodeChef ratings) and activity.svg (active days coding: GitHub, Codeforces, LeetCode and
+// CodeChef, day by day). The workflow runs this every
 // day and publishes ../out to the output branch, which the README's live pictures point at.
 //
 //   node live.mjs           fetch, draw into ../out
 //   node live.mjs --seed    also save the fetched numbers as seed.json (the last fallback)
 
 import { writeFileSync } from 'node:fs';
-import { C, core, svg, save, stage, panel, tube, n1 } from './lib/kit.mjs';
+import { C, core, hot, svg, save, stage, panel, tube, n1 } from './lib/kit.mjs';
 import { Type } from './lib/text.mjs';
 import { collect, ACCOUNTS } from './lib/data.mjs';
 
@@ -35,15 +35,16 @@ function rolling(t, str, { x, y, size, font = 'display', weight = 600, fill = C.
       const d = Number(ch);
       const last = 10 + d; // one full turn, then on to the digit
       const strip = Array.from({ length: last + 1 }, (_, k) => t.text(String(k % 10), { ...opts, x: cx + w / 2, y: y + (k - last) * lh, anchor: 'middle' })).join('');
-      parts.push(`<g class="roll r${last}" style="animation-delay:${(delay + i * 0.09).toFixed(2)}s">${strip}</g>`);
+      parts.push(`<g class="roll r${lh}x${last}" style="animation-delay:${(delay + i * 0.09).toFixed(2)}s">${strip}</g>`);
     } else parts.push(t.text(ch, { ...opts, x: cx, y }));
     cx += w;
   });
   const clip = `<clipPath id="${id}"><rect x="${n1(x - 4)}" y="${n1(y - size * 1.02)}" width="${n1(cx - x + 8)}" height="${n1(size * 1.3)}"/></clipPath>`;
   return { svg: `<g clip-path="url(#${id})" fill="${fill}">${parts.join('')}</g>`, defs: clip, width: cx - x, lh };
 }
-const rollCss = (lh) =>
-  `\n.roll{animation:1.7s cubic-bezier(.16,.84,.24,1) both}` + Array.from({ length: 10 }, (_, d) => `\n.r${10 + d}{animation-name:r${10 + d}}@keyframes r${10 + d}{from{transform:translateY(${(10 + d) * lh}px)}}`).join('');
+const rollCss = (lhs) =>
+  `\n.roll{animation:1.7s cubic-bezier(.16,.84,.24,1) both}` +
+  [...new Set([lhs].flat())].flatMap((lh) => Array.from({ length: 10 }, (_, d) => `\n.r${lh}x${10 + d}{animation-name:r${lh}x${10 + d}}@keyframes r${lh}x${10 + d}{from{transform:translateY(${(10 + d) * lh}px)}}`)).join('');
 
 /* A neon line over a shade, drawn in when the picture loads. */
 function neonLine(pts, color, { shadeTo, delay = 0, width = 2.2, shadeId }) {
@@ -226,13 +227,14 @@ ${t.text(`updated ${day(data.renderedAt)}`, { x: W - 38, y: py + ph - 14, anchor
 }
 
 /* ----------------------------------------------------------------- Activity */
-// Active days coding: GitHub contributions, Codeforces submissions (every account together) and
-// LeetCode submissions. The tiles count all time; the chart and the heatmap show the last year,
-// over the calendar GitHub shows.
+// Active days coding: GitHub contributions and the submissions on Codeforces (every account
+// together), LeetCode and CodeChef. The summary and the tiles count all time; the chart and the
+// heatmap show the last year, over the calendar GitHub shows.
 const SOURCES = [
-  { key: 'github', name: 'GitHub', color: C.green },
-  { key: 'codeforces', name: 'Codeforces', color: C.blue },
-  { key: 'leetcode', name: 'LeetCode', color: C.pink },
+  { key: 'github', name: 'GitHub', what: 'contributions', color: C.green },
+  { key: 'codeforces', name: 'Codeforces', what: 'submissions', color: C.blue },
+  { key: 'leetcode', name: 'LeetCode', what: 'submissions', color: C.pink },
+  { key: 'codechef', name: 'CodeChef', what: 'submissions', color: C.red },
 ];
 function activity(data) {
   const t = new Type('v');
@@ -251,31 +253,71 @@ function activity(data) {
     run = i && Date.parse(d) - Date.parse(union[i - 1]) === 86400000 ? run + 1 : 1;
     longest = Math.max(longest, run);
   });
-  const sinceAll = union[0]?.slice(0, 4);
+  const firstDay = union[0] ?? data.github.days[0][0];
+  const sinceAll = `${MONTHS[Number(firstDay.slice(5, 7)) - 1]} ${firstDay.slice(0, 4)}`;
+  const actions = per.reduce((s, p) => s + p.total, 0);
   // The last year, day by day, for the chart and the heatmap.
   const dates = data.github.days.map((d) => d[0]);
   const counts = dates.map((date) => maps.map((m) => m.get(date) ?? 0));
   const totals = counts.map((c) => c.reduce((s, n) => s + n, 0));
   const defs = [];
-  const since = (p, what) => `${fmt(p.total)} ${what}${p.since ? ` since ${p.since}` : ''}`;
-  const stats = [
-    { label: 'ACTIVE DAYS', tag: 'all time', value: union.length, sub: `longest streak ${longest} days`, color: C.violet },
-    { label: 'GITHUB', tag: '', value: per[0].days, sub: since(per[0], 'contributions'), color: per[0].color },
-    { label: 'CODEFORCES', tag: `${data.codeforces.accounts.length} accounts`, value: per[1].days, sub: since(per[1], 'submissions'), color: per[1].color },
-    { label: 'LEETCODE', tag: '', value: per[2].days, sub: since(per[2], 'submissions'), color: per[2].color },
-  ];
+  const rollLh = new Set();
+
+  // Summary: every platform together, all time, and how the activity splits between them.
+  const sy = 16, sh = 88, sx = 16, sw = W - 32;
+  const big = rolling(t, fmt(union.length), { x: sx + 22, y: sy + 70, size: 38, delay: 0.15 });
+  rollLh.add(big.lh);
+  defs.push(big.defs);
+  const daysX = sx + 22 + big.width + 9;
+  const midX = daysX + t.width('days', { size: 15, weight: 500 }) + 34;
+  const barW = 352, barX = sx + sw - 22 - barW, barY = sy + 44, barH = 9;
+  let bx = barX;
+  const gap = 3, usable = barW - gap * (per.filter((p) => p.total).length - 1);
+  const segs = per
+    .filter((p) => p.total)
+    .map((p, j) => {
+      const w = Math.max(4, (p.total / actions) * usable);
+      const s = `<g class="grow" style="animation-delay:${(0.5 + j * 0.18).toFixed(2)}s"><rect x="${n1(bx)}" y="${barY}" width="${n1(w)}" height="${barH}" rx="4.5" fill="${p.color}" filter="url(#glow)" opacity=".55"/><rect x="${n1(bx)}" y="${barY}" width="${n1(w)}" height="${barH}" rx="4.5" fill="${p.color}"/><rect x="${n1(bx + 2)}" y="${barY + 3.5}" width="${n1(Math.max(0, w - 4))}" height="2" rx="1" fill="${hot(p.color, 0.7)}"/></g>`;
+      bx += w + gap;
+      return s;
+    })
+    .join('');
+  // Shares under the bar, spread across its width.
+  const shareItems = per.map((p) => ({ p, label: `${p.name} ${Math.round((p.total / Math.max(1, actions)) * 100)}%` }));
+  const shareW = shareItems.reduce((s, { label }) => s + 12 + t.width(label, { font: 'mono', weight: 500, size: 10 }), 0);
+  const shareGap = (barW - shareW) / (shareItems.length - 1);
+  let shx = barX;
+  const shares = shareItems
+    .map(({ p, label }) => {
+      const s = `<circle cx="${n1(shx + 3.5)}" cy="${sy + 70 - 3.5}" r="3.5" fill="${p.color}"/>${t.text(label, { x: shx + 12, y: sy + 70, font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text2}"` })}`;
+      shx += 12 + t.width(label, { font: 'mono', weight: 500, size: 10 }) + shareGap;
+      return s;
+    })
+    .join('');
+  const summary = `${panel(sx, sy, sw, sh, { r: 16 })}${tube(`M${sx + 22} ${sy + 1.4}H${sx + 92}`, C.violet, { width: 2.6 })}
+${t.text('ACTIVE DAYS CODING', { x: sx + 22, y: sy + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(C.violet)}"` })}
+${t.text('all time', { x: sx + 22 + t.width('ACTIVE DAYS CODING', { font: 'mono', weight: 600, size: 10.5, spacing: 1.3 }) + 12, y: sy + 28, font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text3}"` })}
+${big.svg}${t.text('days', { x: daysX, y: sy + 70, size: 15, weight: 500, attrs: `fill="${C.text2}"` })}
+${t.text(`longest streak ${longest} days`, { x: midX, y: sy + 52, size: 13.5, weight: 500, attrs: `fill="${C.text2}"` })}
+${t.text(`since ${sinceAll}  ·  ${per.filter((p) => p.days).length} platforms`, { x: midX, y: sy + 71, size: 11.5, weight: 400, attrs: `fill="${C.text3}"` })}
+${t.text(`${fmt(actions)} contributions and submissions`, { x: barX + barW, y: sy + 28, anchor: 'end', font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text3}"` })}
+<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="4.5" fill="${C.hair}" fill-opacity=".06"/>${segs}${shares}`;
+
+  // One tile per platform, all time.
+  const ty = sy + sh + 12;
   const tileW = (W - 32 - 3 * 12) / 4, tileH = 104;
   // A line too long for its tile (once the counts grow) drops its "since" year.
   const fit = (s) => (t.width(s, { size: 11.5, weight: 400 }) > tileW - 36 ? s.replace(/ since \d{4}$/, '') : s);
-  let lhRoll = 0;
-  const tiles = stats
-    .map(({ label, tag, value, sub, color }, i) => {
-      const x = 16 + i * (tileW + 12), y = 16;
-      const num = rolling(t, fmt(value), { x: x + 20, y: y + 74, size: 32, delay: 0.2 + i * 0.12 });
-      lhRoll = num.lh;
+  const tiles = per
+    .map((p, i) => {
+      const x = 16 + i * (tileW + 12), y = ty;
+      const tag = p.key === 'codeforces' ? `${data.codeforces.accounts.length} accounts` : '';
+      const sub = `${fmt(p.total)} ${p.what}${p.since ? ` since ${p.since}` : ''}`;
+      const num = rolling(t, fmt(p.days), { x: x + 20, y: y + 74, size: 32, delay: 0.3 + i * 0.12 });
+      rollLh.add(num.lh);
       defs.push(num.defs);
-      return `${panel(x, y, tileW, tileH, { r: 16 })}${tube(`M${n1(x + 20)} ${y + 1.4}H${n1(x + 70)}`, color, { width: 2.6 })}
-${t.text(label, { x: x + 20, y: y + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(color)}"` })}
+      return `${panel(x, y, tileW, tileH, { r: 16 })}${tube(`M${n1(x + 20)} ${y + 1.4}H${n1(x + 70)}`, p.color, { width: 2.6 })}
+${t.text(p.name.toUpperCase(), { x: x + 20, y: y + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(p.color)}"` })}
 ${tag ? t.text(tag, { x: x + tileW - 18, y: y + 28, anchor: 'end', font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text3}"` }) : ''}
 ${num.svg}${t.text('days', { x: x + 20 + num.width + 8, y: y + 74, size: 13.5, weight: 500, attrs: `fill="${C.text2}"` })}
 ${t.text(fit(sub), { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C.text3}"` })}`;
@@ -288,7 +330,7 @@ ${t.text(fit(sub), { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill
   const cell = 11, step = 14;
   const cols = Math.ceil((dates.length + offset) / 7);
   const gw = cols * step - (step - cell);
-  const py = 16 + tileH + 14;
+  const py = ty + tileH + 14;
   const gx0 = Math.round((W - gw) / 2) + 14;
   const lineTop = py + 56, lineH = 72;
   const gy0 = lineTop + lineH + 22;
@@ -371,17 +413,19 @@ ${lines}
 ${cells}
 <g clip-path="url(#gridClip)"><g class="scan"><rect x="${gx0 - scanW}" y="${gy0}" width="${scanW}" height="${7 * step}" fill="url(#scan)"/></g></g>
 ${dayLabels.join('')}${months.join('')}`;
-  const css = `${LINE_CSS}${rollCss(lhRoll)}
+  const css = `${LINE_CSS}${rollCss([...rollLh])}
+.grow{animation:grow .9s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:left center}
+@keyframes grow{from{transform:scaleX(0)}}
 .col{animation:col .5s ease-out both}
 @keyframes col{from{opacity:0}}
 .scan{animation:scan 7s linear infinite;animation-delay:2.6s}
 @keyframes scan{from{transform:translateX(0)}to{transform:translateX(${gw + scanW}px)}}`;
-  const body = `${stage(W, H, 22)}${tiles}\n${panelSvg}${panel(0.5, 0.5, W - 1, H - 1, { r: 22, fill: 'none' })}`;
+  const body = `${stage(W, H, 22)}${summary}\n${tiles}\n${panelSvg}${panel(0.5, 0.5, W - 1, H - 1, { r: 22, fill: 'none' })}`;
   return svg({
     w: W,
     h: H,
     title: 'Active days coding',
-    desc: `${union.length} active days coding since ${sinceAll} on GitHub, Codeforces or LeetCode; longest streak ${longest} days. GitHub: ${per[0].total} contributions on ${per[0].days} days since ${per[0].since}. Codeforces, ${data.codeforces.accounts.length} accounts: ${per[1].total} submissions on ${per[1].days} days since ${per[1].since}. LeetCode: ${per[2].total} submissions on ${per[2].days} days since ${per[2].since}. The chart and the heatmap show the last 12 months. Updated ${day(data.renderedAt)}.`,
+    desc: `${union.length} active days coding since ${sinceAll} on GitHub, Codeforces, LeetCode or CodeChef; longest streak ${longest} days. ${per.map((p) => `${p.name}${p.key === 'codeforces' ? ` (${data.codeforces.accounts.length} accounts)` : ''}: ${p.total} ${p.what} on ${p.days} days${p.since ? ` since ${p.since}` : ''}`).join('. ')}. The chart and the heatmap show the last 12 months. Updated ${day(data.renderedAt)}.`,
     css,
     defs: defs.join(''),
     body,

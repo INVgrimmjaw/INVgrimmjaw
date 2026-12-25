@@ -168,7 +168,7 @@ const SECTIONS = [
   { file: 'projects', n: '02', title: 'Selected work', note: 'click a card for its repo', color: C.red },
   { file: 'telemetry', n: '03', title: 'Telemetry', note: '', color: C.green },
   { file: 'stack', n: '04', title: 'Stack', note: 'what I build with', color: C.pink },
-  { file: 'activity', n: '05', title: 'Active days coding', note: 'live · GitHub + Codeforces + LeetCode', color: C.blue },
+  { file: 'activity', n: '05', title: 'Active days coding', note: 'live · GitHub + Codeforces + LeetCode + CodeChef', color: C.blue },
 ];
 
 function section({ n, title, note, color }, i) {

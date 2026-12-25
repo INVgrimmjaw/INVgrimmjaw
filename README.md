@@ -71,6 +71,6 @@
 
 <img src="assets/section-activity.svg" width="100%" alt="05 · Active days coding" />
 
-<a href="https://codolio.com/profile/Grimmjaw"><img src="https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/output/activity.svg" width="100%" alt="Active days coding, all time, on GitHub, Codeforces (all three accounts together) and LeetCode, with the last 12 months week by week and day by day. Redrawn every day." /></a>
+<a href="https://codolio.com/profile/Grimmjaw"><img src="https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/output/activity.svg" width="100%" alt="Active days coding, all time, on GitHub, Codeforces (all three accounts together), LeetCode and CodeChef, with the last 12 months week by week and day by day. Redrawn every day." /></a>
 
 <img src="assets/footer.svg" width="100%" alt="Every picture on this page is drawn by code in this repository; the live panels redraw every day." />
