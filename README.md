@@ -69,8 +69,8 @@
 
 <img src="assets/stack.svg" width="100%" alt="Languages: C++20, C, C#, Python, TypeScript, JavaScript. Frontend: React, React Native, Next.js, Tailwind CSS, Figma. Backend and data: Node.js, Express, FastAPI, Django, Prisma, PostgreSQL, MySQL, MongoDB, Redis, Kafka, RabbitMQ. Cloud and DevOps: Docker, Kubernetes, Helm, AWS, Google Cloud, Firebase, GitHub Actions, Linux, Git. AI and agents: MCP, LLM tool calling, Groq, scikit-learn. Games and simulation: Unity, Unreal Engine, PyBullet." />
 
-<img src="assets/section-activity.svg" width="100%" alt="05 · Activity" />
+<img src="assets/section-activity.svg" width="100%" alt="05 · Active days coding" />
 
-<a href="https://github.com/INVgrimmjaw"><img src="https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/output/activity.svg" width="100%" alt="GitHub contributions over the last year, week by week. Redrawn every day." /></a>
+<a href="https://codolio.com/profile/Grimmjaw"><img src="https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/output/activity.svg" width="100%" alt="Active days coding over the last year: GitHub contributions, Codeforces submissions from all three accounts and LeetCode submissions, day by day and week by week. Redrawn every day." /></a>
 
 <img src="assets/footer.svg" width="100%" alt="Every picture on this page is drawn by code in this repository; the live panels redraw every day." />

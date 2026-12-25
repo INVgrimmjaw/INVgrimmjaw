@@ -1,5 +1,6 @@
 // Draws the two live panels from public data: telemetry.svg (Codeforces, LeetCode and
-// CodeChef ratings) and activity.svg (GitHub contributions). The workflow runs this every
+// CodeChef ratings) and activity.svg (active days coding: GitHub, Codeforces and LeetCode,
+// day by day). The workflow runs this every
 // day and publishes ../out to the output branch, which the README's live pictures point at.
 //
 //   node live.mjs           fetch, draw into ../out
@@ -225,68 +226,80 @@ ${t.text(`updated ${day(data.renderedAt)}`, { x: W - 38, y: py + ph - 14, anchor
 }
 
 /* ----------------------------------------------------------------- Activity */
+// Active days coding: GitHub contributions, Codeforces submissions (every account together) and
+// LeetCode submissions, day by day over the calendar GitHub shows, which is the last year.
+const SOURCES = [
+  { key: 'github', name: 'GitHub', color: C.green },
+  { key: 'codeforces', name: 'Codeforces', color: C.blue },
+  { key: 'leetcode', name: 'LeetCode', color: C.pink },
+];
 function activity(data) {
   const t = new Type('v');
   const W = 880;
-  const gh = data.github;
-  const days = gh.days;
-  const defs = [];
-  // Stats over the calendar GitHub shows: the last year.
-  const total = days.reduce((s, d) => s + d[1], 0);
-  const active = days.filter((d) => d[1] > 0).length;
+  const dates = data.github.days.map((d) => d[0]);
+  const maps = SOURCES.map(({ key }) => new Map(data[key]?.days ?? []));
+  const counts = dates.map((date) => maps.map((m) => m.get(date) ?? 0));
+  const totals = counts.map((c) => c.reduce((s, n) => s + n, 0));
+  const active = totals.filter((n) => n > 0).length;
   let longest = 0, run = 0;
-  for (const [, n] of days) {
+  for (const n of totals) {
     run = n > 0 ? run + 1 : 0;
     longest = Math.max(longest, run);
   }
+  const per = SOURCES.map((s, k) => ({ ...s, days: counts.filter((c) => c[k] > 0).length, total: counts.reduce((sum, c) => sum + c[k], 0) }));
+  const defs = [];
   const stats = [
-    ['CONTRIBUTIONS', 'in the last year', total, '', C.green],
-    ['ACTIVE DAYS', 'with a contribution', active, 'days', C.blue],
-    ['LONGEST STREAK', 'in the last year', longest, 'days', C.pink],
-    ['PUBLIC REPOS', `${gh.followers} followers`, gh.publicRepos, '', C.red],
+    { label: 'ACTIVE DAYS', tag: 'combined', value: active, sub: `longest streak ${longest} days`, color: C.violet },
+    { label: 'GITHUB', tag: '', value: per[0].days, sub: `${fmt(per[0].total)} contributions`, color: per[0].color },
+    { label: 'CODEFORCES', tag: `${data.codeforces.accounts.length} accounts`, value: per[1].days, sub: `${fmt(per[1].total)} submissions`, color: per[1].color },
+    { label: 'LEETCODE', tag: '', value: per[2].days, sub: `${fmt(per[2].total)} submissions`, color: per[2].color },
   ];
   const tileW = (W - 32 - 3 * 12) / 4, tileH = 104;
   let lhRoll = 0;
   const tiles = stats
-    .map(([label, sub, value, unit, color], i) => {
+    .map(({ label, tag, value, sub, color }, i) => {
       const x = 16 + i * (tileW + 12), y = 16;
       const num = rolling(t, fmt(value), { x: x + 20, y: y + 74, size: 32, delay: 0.2 + i * 0.12 });
       lhRoll = num.lh;
       defs.push(num.defs);
       return `${panel(x, y, tileW, tileH, { r: 16 })}${tube(`M${n1(x + 20)} ${y + 1.4}H${n1(x + 70)}`, color, { width: 2.6 })}
-${t.text(label, { x: x + 20, y: y + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(color, 0.55)}"` })}
-${num.svg}${unit ? t.text(unit, { x: x + 20 + num.width + 8, y: y + 74, size: 13.5, weight: 500, attrs: `fill="${C.text2}"` }) : ''}
+${t.text(label, { x: x + 20, y: y + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(color)}"` })}
+${tag ? t.text(tag, { x: x + tileW - 18, y: y + 28, anchor: 'end', font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text3}"` }) : ''}
+${num.svg}${t.text('days', { x: x + 20 + num.width + 8, y: y + 74, size: 13.5, weight: 500, attrs: `fill="${C.text2}"` })}
 ${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C.text3}"` })}`;
     })
     .join('');
 
   // Calendar: weeks as columns (Sunday on top), as GitHub lays it out.
-  const first = new Date(days[0][0] + 'T00:00:00Z');
+  const first = new Date(dates[0] + 'T00:00:00Z');
   const offset = first.getUTCDay();
   const cell = 11, step = 14;
-  const cols = Math.ceil((days.length + offset) / 7);
+  const cols = Math.ceil((dates.length + offset) / 7);
   const gw = cols * step - (step - cell);
   const py = 16 + tileH + 14;
   const gx0 = Math.round((W - gw) / 2) + 14;
-  const lineTop = py + 52, lineH = 62;
+  const lineTop = py + 56, lineH = 72;
   const gy0 = lineTop + lineH + 22;
-  const max = Math.max(1, ...days.map((d) => d[1]));
-  const weekly = Array(cols).fill(0);
-  let cells = '';
+  // Shades by quartile of the active days, as GitHub does, so a few very busy days don't
+  // wash every other day out.
+  const busy = totals.filter((n) => n > 0).sort((a, b) => a - b);
+  const cuts = [0.25, 0.5, 0.75].map((p) => busy[Math.min(busy.length - 1, Math.floor(p * busy.length))] ?? 1);
+  const level = (n) => (n === 0 ? 0 : 1 + cuts.filter((c) => n > c).length);
+  const weekly = SOURCES.map(() => Array(cols).fill(0));
   const colGroups = Array.from({ length: cols }, () => []);
-  days.forEach(([date, n], i) => {
+  dates.forEach((date, i) => {
     const k = i + offset;
     const c = Math.floor(k / 7), r = k % 7;
-    weekly[c] += n;
-    const lvl = n === 0 ? 0 : Math.min(4, Math.ceil((4 * n) / max));
-    const fill = lvl === 0 ? `fill="${C.hair}" fill-opacity=".06"` : lvl === 4 ? `fill="${core(C.green, 0.6)}"` : `fill="${C.green}" fill-opacity="${[0, 0.3, 0.55, 0.8][lvl]}"`;
+    counts[i].forEach((n, s) => (weekly[s][c] += n));
+    const lvl = level(totals[i]);
+    const fill = lvl === 0 ? `fill="${C.hair}" fill-opacity=".06"` : lvl === 4 ? `fill="${core(C.violet)}"` : `fill="${C.violet}" fill-opacity="${[0, 0.26, 0.48, 0.72][lvl]}"`;
     colGroups[c].push(`<rect x="${gx0 + c * step}" y="${gy0 + r * step}" width="${cell}" height="${cell}" rx="2.5" ${fill}/>`);
   });
-  cells = colGroups.map((g, c) => `<g class="col" style="animation-delay:${(0.3 + c * 0.018).toFixed(3)}s">${g.join('')}</g>`).join('');
+  const cells = colGroups.map((g, c) => `<g class="col" style="animation-delay:${(0.3 + c * 0.018).toFixed(3)}s">${g.join('')}</g>`).join('');
   // A month is labelled at its first full week; a label too close to the next one is dropped.
   const marks = [];
   let lastM = -1;
-  days.forEach(([date], i) => {
+  dates.forEach((date, i) => {
     const k = i + offset;
     const c = Math.floor(k / 7);
     const m = Number(date.slice(5, 7)) - 1;
@@ -302,20 +315,47 @@ ${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C
     [3, 'Wed'],
     [5, 'Fri'],
   ].map(([r, s]) => t.text(s, { x: gx0 - 10, y: gy0 + r * step + 9, anchor: 'end', font: 'mono', weight: 500, size: 9.5, attrs: `fill="${C.text3}"` }));
-  const wmax = Math.max(1, ...weekly);
-  const pts = weekly.map((v, c) => [gx0 + c * step + cell / 2, lineTop + lineH - (v / wmax) * lineH]);
-  defs.push(shadeGrad('wk', C.blue));
-  const peak = weekly.indexOf(wmax);
+
+  // One neon line per platform, week by week, on a shared scale. The busiest platform is
+  // drawn first so the quieter ones stay on top of it.
+  const wmax = Math.max(1, ...weekly.flat());
+  const order = per.map((p, s) => s).sort((a, b) => per[b].total - per[a].total);
+  const lines = order
+    .map((s, j) => {
+      const { color } = per[s];
+      const pts = weekly[s].map((v, c) => [gx0 + c * step + cell / 2, lineTop + lineH - (v / wmax) * lineH]);
+      const id = `wk${s}`;
+      defs.push(shadeGrad(id, color));
+      const [ex, ey] = pts.at(-1);
+      const delay = 0.4 + j * 0.3;
+      return `${neonLine(pts, color, { shadeTo: lineTop + lineH, delay, shadeId: id })}<g class="pop" style="animation-delay:${(delay + 2).toFixed(2)}s"><circle class="pulse" cx="${n1(ex)}" cy="${n1(ey)}" r="3.4" fill="${color}"/><circle cx="${n1(ex)}" cy="${n1(ey)}" r="3.6" fill="${core(color)}" stroke="${color}" stroke-width="1.4"/></g>`;
+    })
+    .join('');
+  // Header: title on the left; on the right the legend, then when it was drawn.
+  const hy = py + 32;
+  const stamp = `updated ${day(data.renderedAt)}`;
+  let lx = W - 38 - t.width(stamp, { font: 'mono', weight: 500, size: 10.5 }) - 30;
+  const legend = [...per]
+    .reverse()
+    .map(({ name, color }) => {
+      const w = t.width(name, { font: 'mono', weight: 500, size: 10.5 });
+      lx -= w;
+      const s = `${tube(`M${n1(lx - 24)} ${hy - 4}H${n1(lx - 8)}`, color, { width: 2.6 })}${t.text(name, { x: lx, y: hy, font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text2}"` })}`;
+      lx -= 46;
+      return s;
+    })
+    .join('');
+
   const ph = gy0 + 7 * step + 26 - py;
   const H = py + ph + 16;
   const scanW = 120;
-  defs.push(`<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".14"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient><clipPath id="gridClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${7 * step}"/></clipPath>`);
+  defs.push(`<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".16"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient><clipPath id="gridClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${7 * step}"/></clipPath>`);
   const panelSvg = `${panel(16, py, W - 32, ph, { r: 18 })}
-${t.text('CONTRIBUTIONS  ·  WEEK BY WEEK', { x: 38, y: py + 32, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${C.text3}"` })}
-${t.text(`best week ${weekly[peak]}  ·  updated ${day(data.renderedAt)}`, { x: W - 38, y: py + 32, anchor: 'end', font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text3}"` })}
+${t.text('WEEK BY WEEK', { x: 38, y: hy, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${C.text3}"` })}
+${legend}
+${t.text(stamp, { x: W - 38, y: hy, anchor: 'end', font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text3}"` })}
 <path d="M${gx0} ${lineTop + lineH + 0.6}H${gx0 + gw}" stroke="${C.hair}" stroke-opacity=".1" stroke-width="1.2"/>
-${neonLine(pts, C.blue, { shadeTo: lineTop + lineH, delay: 0.4, shadeId: 'wk' })}
-<circle class="pulse" cx="${n1(pts[peak][0])}" cy="${n1(pts[peak][1])}" r="3.6" fill="${C.blue}"/><circle cx="${n1(pts[peak][0])}" cy="${n1(pts[peak][1])}" r="3.8" fill="${core(C.blue, 0.4)}" stroke="${C.blue}" stroke-width="1.4"/>
+${lines}
 ${cells}
 <g clip-path="url(#gridClip)"><g class="scan"><rect x="${gx0 - scanW}" y="${gy0}" width="${scanW}" height="${7 * step}" fill="url(#scan)"/></g></g>
 ${dayLabels.join('')}${months.join('')}`;
@@ -328,8 +368,8 @@ ${dayLabels.join('')}${months.join('')}`;
   return svg({
     w: W,
     h: H,
-    title: 'GitHub activity',
-    desc: `${total} contributions in the last year, on ${active} days; longest streak ${longest} days; ${gh.publicRepos} public repositories. Updated ${day(data.renderedAt)}.`,
+    title: 'Active days coding',
+    desc: `${active} active days coding in the last year on GitHub, Codeforces or LeetCode; longest streak ${longest} days. GitHub: ${per[0].total} contributions on ${per[0].days} days. Codeforces, ${data.codeforces.accounts.length} accounts: ${per[1].total} submissions on ${per[1].days} days. LeetCode: ${per[2].total} submissions on ${per[2].days} days. Updated ${day(data.renderedAt)}.`,
     css,
     defs: defs.join(''),
     body,

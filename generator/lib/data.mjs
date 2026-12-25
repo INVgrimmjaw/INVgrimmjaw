@@ -15,6 +15,12 @@ const PREVIOUS = 'https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/outp
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; INVgrimmjaw-readme/1.0)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Daily activity is kept for a little over a year: GitHub's calendar reaches back 53 weeks.
+const SINCE = Date.now() / 1000 - 400 * 86400;
+const utcDay = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
+/** A Map of day → count as a sorted [[YYYY-MM-DD, n], ...] list. */
+const dayList = (map) => [...map].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+
 async function get(url, { json = true, headers = {}, method = 'GET', body, tries = 3 } = {}) {
   let last;
   for (let i = 0; i < tries; i++) {
@@ -48,14 +54,36 @@ async function codeforces() {
       history: r.result.map((c) => [c.ratingUpdateTimeSeconds, c.newRating]),
     });
   }
-  return { accounts };
+  // Submissions per day (UTC), all accounts together. Newest come first, so paging stops
+  // once a page reaches past the window.
+  const perDay = new Map();
+  for (const a of accounts) {
+    a.submissions = 0;
+    for (let from = 1; ; from += 1000) {
+      await sleep(2100);
+      const s = await get(`https://codeforces.com/api/user.status?handle=${a.handle}&from=${from}&count=1000`);
+      if (s.status !== 'OK') throw new Error('codeforces user.status: ' + s.comment);
+      for (const sub of s.result) {
+        if (sub.creationTimeSeconds < SINCE) continue;
+        const d = utcDay(sub.creationTimeSeconds);
+        perDay.set(d, (perDay.get(d) ?? 0) + 1);
+        a.submissions++;
+      }
+      if (s.result.length < 1000 || s.result.at(-1).creationTimeSeconds < SINCE) break;
+    }
+  }
+  return { accounts, days: dayList(perDay) };
 }
 
 async function leetcode() {
+  // The submission calendar is asked for by calendar year: without a year LeetCode returns
+  // only about 360 days, a little less than GitHub's calendar covers.
+  const years = [...new Set([utcDay(SINCE), utcDay(Date.now() / 1000)].map((d) => Number(d.slice(0, 4))))];
+  const calendars = years.map((y) => `y${y}: userCalendar(year:${y}){ submissionCalendar }`).join(' ');
   const query = `query($u:String!){
     userContestRanking(username:$u){ rating attendedContestsCount topPercentage globalRanking }
     userContestRankingHistory(username:$u){ attended rating contest{ startTime } }
-    matchedUser(username:$u){ submitStatsGlobal{ acSubmissionNum{ difficulty count } } }
+    matchedUser(username:$u){ submitStatsGlobal{ acSubmissionNum{ difficulty count } } ${calendars} }
   }`;
   const res = await get('https://leetcode.com/graphql', {
     method: 'POST',
@@ -66,6 +94,12 @@ async function leetcode() {
   if (!d?.userContestRanking || !d?.matchedUser) throw new Error('leetcode: no data');
   const solved = Object.fromEntries(d.matchedUser.submitStatsGlobal.acSubmissionNum.map((x) => [x.difficulty.toLowerCase(), x.count]));
   const history = d.userContestRankingHistory.filter((h) => h.attended).map((h) => [h.contest.startTime, Math.round(h.rating)]);
+  // Submissions per day: the calendar's keys are UTC midnights, in seconds.
+  const perDay = new Map();
+  for (const y of years) {
+    const cal = JSON.parse(d.matchedUser[`y${y}`]?.submissionCalendar || '{}');
+    for (const [sec, n] of Object.entries(cal)) if (Number(sec) >= SINCE - 86400) perDay.set(utcDay(Number(sec)), Number(n));
+  }
   return {
     rating: Math.round(d.userContestRanking.rating),
     maxRating: Math.max(Math.round(d.userContestRanking.rating), ...history.map((h) => h[1])),
@@ -77,6 +111,7 @@ async function leetcode() {
     medium: solved.medium,
     hard: solved.hard,
     history,
+    days: dayList(perDay),
   };
 }
 
