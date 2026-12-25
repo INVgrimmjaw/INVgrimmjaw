@@ -1,0 +1,56 @@
+# Redraws the live README panels (ratings and GitHub activity) every day, and publishes them
+# to the output branch, which the README's live pictures point at. Commits on a branch other
+# than the default one do not count as contributions, so this does not inflate the graph.
+name: Redraw the live panels
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'generator/**'
+      - '.github/workflows/live.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-panels
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: generator/package-lock.json
+
+      - name: Install
+        working-directory: generator
+        run: npm ci
+
+      - name: Fetch the numbers and draw
+        working-directory: generator
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node live.mjs
+
+      - name: Publish to the output branch
+        working-directory: out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b output
+          git config user.name "INVgrimmjaw"
+          git config user.email "anandashwin1201@gmail.com"
+          git add -A
+          git commit -q -m "Redraw the live panels"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output

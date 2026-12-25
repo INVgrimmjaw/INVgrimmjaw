@@ -1,0 +1,16 @@
+{
+  "name": "profile-readme-generator",
+  "private": true,
+  "type": "module",
+  "description": "Draws the SVGs of the INVgrimmjaw profile README. static.mjs draws the fixed pictures into assets/; live.mjs reads the public profiles and draws the live ones into out/.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "static": "node static.mjs",
+    "live": "node live.mjs"
+  },
+  "dependencies": {
+    "fontkit": "^2.0.4"
+  }
+}
