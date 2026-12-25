@@ -15,8 +15,7 @@ const PREVIOUS = 'https://raw.githubusercontent.com/INVgrimmjaw/INVgrimmjaw/outp
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; INVgrimmjaw-readme/1.0)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Daily activity is kept for a little over a year: GitHub's calendar reaches back 53 weeks.
-const SINCE = Date.now() / 1000 - 400 * 86400;
+// Daily activity is kept for all time, as [[YYYY-MM-DD, count], ...] lists of the active days.
 const utcDay = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
 /** A Map of day → count as a sorted [[YYYY-MM-DD, n], ...] list. */
 const dayList = (map) => [...map].sort((a, b) => (a[0] < b[0] ? -1 : 1));
@@ -54,8 +53,7 @@ async function codeforces() {
       history: r.result.map((c) => [c.ratingUpdateTimeSeconds, c.newRating]),
     });
   }
-  // Submissions per day (UTC), all accounts together. Newest come first, so paging stops
-  // once a page reaches past the window.
+  // Submissions per day (UTC) since each account began, all accounts together.
   const perDay = new Map();
   for (const a of accounts) {
     a.submissions = 0;
@@ -64,41 +62,42 @@ async function codeforces() {
       const s = await get(`https://codeforces.com/api/user.status?handle=${a.handle}&from=${from}&count=1000`);
       if (s.status !== 'OK') throw new Error('codeforces user.status: ' + s.comment);
       for (const sub of s.result) {
-        if (sub.creationTimeSeconds < SINCE) continue;
         const d = utcDay(sub.creationTimeSeconds);
         perDay.set(d, (perDay.get(d) ?? 0) + 1);
         a.submissions++;
       }
-      if (s.result.length < 1000 || s.result.at(-1).creationTimeSeconds < SINCE) break;
+      if (s.result.length < 1000) break;
     }
   }
   return { accounts, days: dayList(perDay) };
 }
 
 async function leetcode() {
-  // The submission calendar is asked for by calendar year: without a year LeetCode returns
-  // only about 360 days, a little less than GitHub's calendar covers.
-  const years = [...new Set([utcDay(SINCE), utcDay(Date.now() / 1000)].map((d) => Number(d.slice(0, 4))))];
-  const calendars = years.map((y) => `y${y}: userCalendar(year:${y}){ submissionCalendar }`).join(' ');
-  const query = `query($u:String!){
+  const ask = (query) =>
+    get('https://leetcode.com/graphql', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
+      body: JSON.stringify({ query, variables: { u: ACCOUNTS.leetcode } }),
+    });
+  const res = await ask(`query($u:String!){
     userContestRanking(username:$u){ rating attendedContestsCount topPercentage globalRanking }
     userContestRankingHistory(username:$u){ attended rating contest{ startTime } }
-    matchedUser(username:$u){ submitStatsGlobal{ acSubmissionNum{ difficulty count } } ${calendars} }
-  }`;
-  const res = await get('https://leetcode.com/graphql', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
-    body: JSON.stringify({ query, variables: { u: ACCOUNTS.leetcode } }),
-  });
+    matchedUser(username:$u){ submitStatsGlobal{ acSubmissionNum{ difficulty count } } userCalendar{ activeYears } }
+  }`);
   const d = res.data;
   if (!d?.userContestRanking || !d?.matchedUser) throw new Error('leetcode: no data');
   const solved = Object.fromEntries(d.matchedUser.submitStatsGlobal.acSubmissionNum.map((x) => [x.difficulty.toLowerCase(), x.count]));
   const history = d.userContestRankingHistory.filter((h) => h.attended).map((h) => [h.contest.startTime, Math.round(h.rating)]);
-  // Submissions per day: the calendar's keys are UTC midnights, in seconds.
+  // Submissions per day, for every year with any: the calendar is asked for one calendar year
+  // at a time (without a year LeetCode returns only the last 360 days or so). Its keys are UTC
+  // midnights, in seconds.
+  const years = [...new Set([...(d.matchedUser.userCalendar?.activeYears ?? []), new Date().getUTCFullYear()])];
+  const cal = await ask(`query($u:String!){ matchedUser(username:$u){ ${years.map((y) => `y${y}: userCalendar(year:${y}){ submissionCalendar }`).join(' ')} } }`);
   const perDay = new Map();
   for (const y of years) {
-    const cal = JSON.parse(d.matchedUser[`y${y}`]?.submissionCalendar || '{}');
-    for (const [sec, n] of Object.entries(cal)) if (Number(sec) >= SINCE - 86400) perDay.set(utcDay(Number(sec)), Number(n));
+    const c = cal.data?.matchedUser?.[`y${y}`];
+    if (!c) throw new Error(`leetcode: no submission calendar for ${y}`);
+    for (const [sec, n] of Object.entries(JSON.parse(c.submissionCalendar || '{}'))) if (n > 0) perDay.set(utcDay(Number(sec)), Number(n));
   }
   return {
     rating: Math.round(d.userContestRanking.rating),
@@ -137,10 +136,9 @@ async function codechef() {
   };
 }
 
-async function github(token) {
-  const auth = token ? { Authorization: `Bearer ${token}` } : {};
-  const user = ACCOUNTS.github;
-  const html = await get(`https://github.com/users/${user}/contributions`, { json: false });
+/** One contributions calendar from GitHub's profile page: [[YYYY-MM-DD, n], ...], every day. */
+async function contributions(query = '') {
+  const html = await get(`https://github.com/users/${ACCOUNTS.github}/contributions${query}`, { json: false });
   const tips = new Map([...html.matchAll(/<tool-tip[^>]*for="(contribution-day-component-\d+-\d+)"[^>]*>([^<]*)<\/tool-tip>/g)].map((x) => [x[1], x[2]]));
   const days = [...html.matchAll(/data-date="(\d{4}-\d\d-\d\d)" id="(contribution-day-component-\d+-\d+)"/g)]
     .map(([, date, id]) => {
@@ -150,10 +148,23 @@ async function github(token) {
     })
     .sort((a, b) => (a[0] < b[0] ? -1 : 1));
   if (days.length < 300) throw new Error(`github: only ${days.length} days on the contributions page`);
+  return days;
+}
+
+async function github(token) {
+  const auth = token ? { Authorization: `Bearer ${token}` } : {};
+  const user = ACCOUNTS.github;
+  const days = await contributions(); // the last year, as the profile shows it
   const profile = await get(`https://api.github.com/users/${user}`, { headers: auth });
+  // Every year since the account began, for the all-time numbers.
+  const perDay = new Map();
+  for (let y = Number(profile.created_at.slice(0, 4)); y <= new Date().getUTCFullYear(); y++)
+    for (const [date, n] of await contributions(`?from=${y}-01-01&to=${y}-12-31`)) if (n > 0) perDay.set(date, n);
+  for (const [date, n] of days) if (n > 0) perDay.set(date, n);
   const repos = await get(`https://api.github.com/users/${user}/repos?per_page=100&type=owner`, { headers: auth });
   return {
     days,
+    allDays: dayList(perDay),
     publicRepos: profile.public_repos,
     followers: profile.followers,
     stars: repos.filter((r) => !r.fork).reduce((s, r) => s + r.stargazers_count, 0),

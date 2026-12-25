@@ -227,7 +227,8 @@ ${t.text(`updated ${day(data.renderedAt)}`, { x: W - 38, y: py + ph - 14, anchor
 
 /* ----------------------------------------------------------------- Activity */
 // Active days coding: GitHub contributions, Codeforces submissions (every account together) and
-// LeetCode submissions, day by day over the calendar GitHub shows, which is the last year.
+// LeetCode submissions. The tiles count all time; the chart and the heatmap show the last year,
+// over the calendar GitHub shows.
 const SOURCES = [
   { key: 'github', name: 'GitHub', color: C.green },
   { key: 'codeforces', name: 'Codeforces', color: C.blue },
@@ -236,25 +237,36 @@ const SOURCES = [
 function activity(data) {
   const t = new Type('v');
   const W = 880;
+  // Every active day each platform has on record. GitHub's all-time list also takes in the
+  // last-year calendar, in case an older data.json has no allDays.
+  const maps = SOURCES.map(({ key }) => new Map([...(key === 'github' ? data.github.allDays ?? [] : []), ...(data[key]?.days ?? [])].filter((d) => d[1] > 0)));
+  const per = SOURCES.map((s, k) => {
+    const list = [...maps[k]].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    return { ...s, days: list.length, total: list.reduce((sum, d) => sum + d[1], 0), since: list[0]?.[0].slice(0, 4) };
+  });
+  // All time, every platform together: a day counts when any of them has activity.
+  const union = [...new Set(maps.flatMap((m) => [...m.keys()]))].sort();
+  let longest = 0, run = 0;
+  union.forEach((d, i) => {
+    run = i && Date.parse(d) - Date.parse(union[i - 1]) === 86400000 ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  });
+  const sinceAll = union[0]?.slice(0, 4);
+  // The last year, day by day, for the chart and the heatmap.
   const dates = data.github.days.map((d) => d[0]);
-  const maps = SOURCES.map(({ key }) => new Map(data[key]?.days ?? []));
   const counts = dates.map((date) => maps.map((m) => m.get(date) ?? 0));
   const totals = counts.map((c) => c.reduce((s, n) => s + n, 0));
-  const active = totals.filter((n) => n > 0).length;
-  let longest = 0, run = 0;
-  for (const n of totals) {
-    run = n > 0 ? run + 1 : 0;
-    longest = Math.max(longest, run);
-  }
-  const per = SOURCES.map((s, k) => ({ ...s, days: counts.filter((c) => c[k] > 0).length, total: counts.reduce((sum, c) => sum + c[k], 0) }));
   const defs = [];
+  const since = (p, what) => `${fmt(p.total)} ${what}${p.since ? ` since ${p.since}` : ''}`;
   const stats = [
-    { label: 'ACTIVE DAYS', tag: 'combined', value: active, sub: `longest streak ${longest} days`, color: C.violet },
-    { label: 'GITHUB', tag: '', value: per[0].days, sub: `${fmt(per[0].total)} contributions`, color: per[0].color },
-    { label: 'CODEFORCES', tag: `${data.codeforces.accounts.length} accounts`, value: per[1].days, sub: `${fmt(per[1].total)} submissions`, color: per[1].color },
-    { label: 'LEETCODE', tag: '', value: per[2].days, sub: `${fmt(per[2].total)} submissions`, color: per[2].color },
+    { label: 'ACTIVE DAYS', tag: 'all time', value: union.length, sub: `longest streak ${longest} days`, color: C.violet },
+    { label: 'GITHUB', tag: '', value: per[0].days, sub: since(per[0], 'contributions'), color: per[0].color },
+    { label: 'CODEFORCES', tag: `${data.codeforces.accounts.length} accounts`, value: per[1].days, sub: since(per[1], 'submissions'), color: per[1].color },
+    { label: 'LEETCODE', tag: '', value: per[2].days, sub: since(per[2], 'submissions'), color: per[2].color },
   ];
   const tileW = (W - 32 - 3 * 12) / 4, tileH = 104;
+  // A line too long for its tile (once the counts grow) drops its "since" year.
+  const fit = (s) => (t.width(s, { size: 11.5, weight: 400 }) > tileW - 36 ? s.replace(/ since \d{4}$/, '') : s);
   let lhRoll = 0;
   const tiles = stats
     .map(({ label, tag, value, sub, color }, i) => {
@@ -266,7 +278,7 @@ function activity(data) {
 ${t.text(label, { x: x + 20, y: y + 28, font: 'mono', weight: 600, size: 10.5, spacing: 1.3, attrs: `fill="${core(color)}"` })}
 ${tag ? t.text(tag, { x: x + tileW - 18, y: y + 28, anchor: 'end', font: 'mono', weight: 500, size: 10, attrs: `fill="${C.text3}"` }) : ''}
 ${num.svg}${t.text('days', { x: x + 20 + num.width + 8, y: y + 74, size: 13.5, weight: 500, attrs: `fill="${C.text2}"` })}
-${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C.text3}"` })}`;
+${t.text(fit(sub), { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C.text3}"` })}`;
     })
     .join('');
 
@@ -351,7 +363,7 @@ ${t.text(sub, { x: x + 20, y: y + 93, size: 11.5, weight: 400, attrs: `fill="${C
   const scanW = 120;
   defs.push(`<linearGradient id="scan" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".16"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient><clipPath id="gridClip"><rect x="${gx0}" y="${gy0}" width="${gw}" height="${7 * step}"/></clipPath>`);
   const panelSvg = `${panel(16, py, W - 32, ph, { r: 18 })}
-${t.text('WEEK BY WEEK', { x: 38, y: hy, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${C.text3}"` })}
+${t.text('LAST 12 MONTHS  ·  WEEK BY WEEK', { x: 38, y: hy, font: 'mono', weight: 600, size: 11, spacing: 1.4, attrs: `fill="${C.text3}"` })}
 ${legend}
 ${t.text(stamp, { x: W - 38, y: hy, anchor: 'end', font: 'mono', weight: 500, size: 10.5, attrs: `fill="${C.text3}"` })}
 <path d="M${gx0} ${lineTop + lineH + 0.6}H${gx0 + gw}" stroke="${C.hair}" stroke-opacity=".1" stroke-width="1.2"/>
@@ -369,7 +381,7 @@ ${dayLabels.join('')}${months.join('')}`;
     w: W,
     h: H,
     title: 'Active days coding',
-    desc: `${active} active days coding in the last year on GitHub, Codeforces or LeetCode; longest streak ${longest} days. GitHub: ${per[0].total} contributions on ${per[0].days} days. Codeforces, ${data.codeforces.accounts.length} accounts: ${per[1].total} submissions on ${per[1].days} days. LeetCode: ${per[2].total} submissions on ${per[2].days} days. Updated ${day(data.renderedAt)}.`,
+    desc: `${union.length} active days coding since ${sinceAll} on GitHub, Codeforces or LeetCode; longest streak ${longest} days. GitHub: ${per[0].total} contributions on ${per[0].days} days since ${per[0].since}. Codeforces, ${data.codeforces.accounts.length} accounts: ${per[1].total} submissions on ${per[1].days} days since ${per[1].since}. LeetCode: ${per[2].total} submissions on ${per[2].days} days since ${per[2].since}. The chart and the heatmap show the last 12 months. Updated ${day(data.renderedAt)}.`,
     css,
     defs: defs.join(''),
     body,
